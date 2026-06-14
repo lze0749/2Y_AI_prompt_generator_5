@@ -1,0 +1,2783 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2Y的AI捏圖提示詞</title>
+  <style>
+    :root{
+      --bg0:#050008; --bg1:#12001c; --bg2:#071109;
+      --purple:#b300ff; --purple2:#7a00ff; --green:#39ff14; --green2:#00ff99; --pink:#ff1aff;
+      --white:#f5f1ff; --muted:#b9aacc; --line:rgba(57,255,20,.25);
+      --panel:rgba(10,0,22,.84); --panel2:rgba(14,4,28,.94);
+      --shadow:0 0 18px rgba(179,0,255,.35),0 0 32px rgba(57,255,20,.16);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; color:var(--white);
+      font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(179,0,255,.24), transparent 32%),
+        radial-gradient(circle at 85% 16%, rgba(57,255,20,.16), transparent 30%),
+        radial-gradient(circle at 50% 100%, rgba(255,26,255,.12), transparent 42%),
+        linear-gradient(135deg,var(--bg0),var(--bg1) 48%,var(--bg2));
+      min-height:100vh;
+    }
+    body::before{
+      content:""; position:fixed; inset:0; pointer-events:none; opacity:.32;
+      background:repeating-linear-gradient(to bottom, rgba(255,255,255,.05) 0, rgba(255,255,255,.05) 1px, transparent 1px, transparent 4px);
+      mix-blend-mode:overlay;
+    }
+    .wrap{width:min(1400px,calc(100% - 26px)); margin:0 auto; padding:24px 0 46px}
+    header{
+      display:grid; grid-template-columns:1fr auto; gap:14px; align-items:end;
+      padding:24px; border-radius:28px; position:relative;
+      border:1px solid rgba(179,0,255,.48);
+      background:linear-gradient(135deg, rgba(179,0,255,.16), rgba(57,255,20,.08)), rgba(0,0,0,.35);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    header::before{content:"✦ 2Y ✦ GPT Image2 ✦ HORROR ROCK PROMPT GENERATOR ✦"; position:absolute; top:10px; left:-12px; right:-12px; font-size:12px; color:rgba(57,255,20,.15); letter-spacing:7px; font-weight:900; white-space:nowrap; transform:rotate(-1deg)}
+    h1{margin:0; font-size:clamp(34px,5vw,62px); line-height:1; text-shadow:0 0 8px rgba(179,0,255,.85), 0 0 18px rgba(57,255,20,.35)}
+    .subtitle{margin:12px 0 0; max-width:900px; color:var(--muted); line-height:1.7; font-size:14px}
+    .badge{align-self:start; border:1px solid rgba(57,255,20,.62); padding:10px 14px; border-radius:999px; color:var(--green); font-size:13px; font-weight:900; background:rgba(0,0,0,.4)}
+    main{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(380px,.85fr); gap:18px; margin-top:18px; align-items:start}
+    .panel{background:linear-gradient(145deg, rgba(179,0,255,.08), rgba(57,255,20,.04)), var(--panel); border:1px solid rgba(57,255,20,.22); border-radius:var(--radius); overflow:hidden; box-shadow:0 0 22px rgba(0,0,0,.45)}
+    .panel h2{margin:0; padding:16px 18px; font-size:18px; border-bottom:1px solid rgba(57,255,20,.14); background:linear-gradient(90deg, rgba(179,0,255,.16), rgba(57,255,20,.06)); text-shadow:0 0 10px rgba(179,0,255,.45)}
+    .panel-body{padding:16px}
+    .section-title{margin:20px 0 12px; color:var(--green); font-weight:900; display:flex; align-items:center; gap:8px; text-shadow:0 0 10px rgba(57,255,20,.34)}
+    .section-title::before{content:""; width:10px; height:10px; background:var(--pink); transform:rotate(45deg); box-shadow:0 0 12px var(--pink)}
+    .sub-title{margin:16px 0 8px; font-size:14px; font-weight:800; color:#f0ddff}
+    .group-card{border:1px solid rgba(179,0,255,.22); background:rgba(0,0,0,.28); border-radius:14px; padding:14px; margin-bottom:14px}
+    .grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+    .grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .field{display:flex; flex-direction:column; gap:7px}
+    label{font-size:13px; font-weight:700; color:#eadfff}
+    input, select, textarea{
+      width:100%; border:1px solid rgba(179,0,255,.52); background:rgba(4,0,8,.84); color:var(--white); border-radius:12px; padding:11px 12px; font:inherit; outline:none; min-height:44px;
+      transition:.18s ease;
+    }
+    textarea{min-height:112px; resize:vertical; line-height:1.55}
+    input:focus, select:focus, textarea:focus{border-color:var(--green); box-shadow:0 0 0 3px rgba(57,255,20,.1), 0 0 16px rgba(179,0,255,.2)}
+    select option{background:#140021; color:#fff}
+    .helper, .custom-wrap{margin-top:6px}
+    .helper{font-size:12px; color:#d6ffd8; line-height:1.55; background:rgba(57,255,20,.07); border-left:3px solid var(--green); padding:8px 10px; border-radius:9px}
+    .helper strong{color:#fff}
+    .custom-wrap{display:none}
+    .custom-wrap.show{display:block}
+    .note{font-size:12px; color:var(--muted); line-height:1.55}
+    .draft-box{border:1px solid rgba(255,26,255,.28); background:rgba(255,26,255,.05); border-radius:14px; padding:12px}
+    .draft-box textarea{min-height:220px; background:rgba(3,0,6,.92)}
+    .actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:14px}
+    button{border:1px solid rgba(57,255,20,.5); color:#050008; background:linear-gradient(135deg,var(--green),var(--green2)); padding:11px 15px; border-radius:999px; cursor:pointer; font-weight:900; letter-spacing:.5px; box-shadow:0 0 18px rgba(57,255,20,.2); transition:.15s ease}
+    button:hover{transform:translateY(-1px); filter:brightness(1.08)}
+    button.secondary{background:linear-gradient(135deg,var(--purple),var(--pink)); color:#fff; border-color:rgba(255,26,255,.5); box-shadow:0 0 18px rgba(179,0,255,.2)}
+    button.ghost{background:rgba(0,0,0,.35); color:#fff; border-color:rgba(255,255,255,.22); box-shadow:none}
+    .output-card{position:sticky; top:16px}
+    .tabs{display:flex; border-bottom:1px solid rgba(57,255,20,.16)}
+    .tab{flex:1; border:0; border-right:1px solid rgba(57,255,20,.16); border-radius:0; background:rgba(0,0,0,.26); color:var(--muted); box-shadow:none; padding:13px 8px}
+    .tab.active{background:linear-gradient(135deg,var(--green),var(--green2)); color:#06000a}
+    .counter{margin-top:8px; text-align:right; font-size:12px; color:var(--muted)}
+    .mini{font-size:12px; color:var(--muted); line-height:1.6; margin:0 0 12px}
+    .pill-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+    .pill{font-size:12px; padding:6px 9px; border-radius:999px; color:var(--green); border:1px solid rgba(57,255,20,.28); background:rgba(57,255,20,.06)}
+    .footer-note{margin-top:16px; border:1px solid rgba(255,26,255,.22); background:rgba(255,26,255,.06); border-radius:12px; padding:12px; color:var(--muted); font-size:12px; line-height:1.65}
+    .negative-list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px}
+    .check{display:flex; align-items:flex-start; gap:8px; font-size:13px; color:#f4eaff; line-height:1.45}
+    .check input{width:auto; min-height:auto; margin-top:2px}
+    .person-header{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px}
+    .person-title{font-weight:900; color:#fff}
+    .tiny-btn{padding:7px 11px; font-size:12px}
+    .hidden{display:none !important}
+    .toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none; transition:.2s ease; padding:12px 16px; background:rgba(0,0,0,.9); border:1px solid rgba(57,255,20,.55); border-radius:999px; color:var(--green); font-weight:800; box-shadow:var(--shadow); z-index:10}
+    .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+    .custom-save-tools{
+      margin-top:10px; padding:10px; border-radius:12px;
+      border:1px solid rgba(57,255,20,.18);
+      background:rgba(57,255,20,.045);
+      display:grid; gap:8px;
+    }
+    .custom-save-row{display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center}
+    .custom-save-actions{display:flex; gap:8px; flex-wrap:wrap}
+    .custom-save-actions button{padding:8px 11px; font-size:12px}
+
+    .left-stack{display:flex; flex-direction:column; gap:18px}
+    .smart-grid{display:grid; grid-template-columns:1fr; gap:14px}
+    .color-game{display:grid; grid-template-columns:220px 1fr; gap:16px; align-items:start}
+    .color-wheel-wrap{display:flex; flex-direction:column; align-items:center; gap:10px}
+    .color-wheel{
+      width:190px; height:190px; border-radius:50%; cursor:crosshair; position:relative;
+      background:conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+      box-shadow:0 0 0 8px rgba(255,255,255,.04), 0 0 28px rgba(179,0,255,.35), inset 0 0 34px rgba(0,0,0,.45);
+      overflow:hidden;
+    }
+    .color-wheel::after{
+      content:""; position:absolute; inset:0; border-radius:50%;
+      background:radial-gradient(circle at center, rgba(255,255,255,.92), rgba(255,255,255,0) 52%, rgba(0,0,0,.42) 100%);
+      pointer-events:none; mix-blend-mode:screen;
+    }
+    .color-pointer{
+      position:absolute; width:14px; height:14px; border-radius:50%;
+      border:2px solid #fff; box-shadow:0 0 10px #000, 0 0 14px var(--green);
+      left:50%; top:50%; transform:translate(-50%,-50%); z-index:2; pointer-events:none;
+    }
+    .swatch{
+      width:100%; height:46px; border-radius:14px; border:1px solid rgba(255,255,255,.25);
+      box-shadow:0 0 18px rgba(57,255,20,.2);
+      background:#b300ff;
+    }
+    .slider-row{display:grid; grid-template-columns:46px 1fr 58px; gap:8px; align-items:center; margin:8px 0}
+    input[type="range"]{padding:0; min-height:auto; accent-color:var(--green)}
+    .keyword-example{font-size:12px;color:var(--muted);line-height:1.55;margin-top:6px}
+    @media (max-width: 760px){.color-game{grid-template-columns:1fr}.color-wheel{width:170px;height:170px}}
+    @media (max-width: 1080px){main{grid-template-columns:1fr}.output-card{position:static}}
+    @media (max-width: 760px){.grid,.grid.three,.negative-list{grid-template-columns:1fr}header{grid-template-columns:1fr}.badge{justify-self:start}}
+  
+    .swatch-library{margin-top:12px; display:grid; gap:8px}
+    .swatch-library-title{font-size:13px; color:var(--text); font-weight:700}
+    .swatch-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px}
+    .swatch-btn{
+      display:flex; align-items:center; gap:8px; width:100%; text-align:left;
+      background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.12);
+      border-radius:12px; padding:8px 10px; color:var(--text); cursor:pointer;
+      transition:.18s ease;
+    }
+    .swatch-btn:hover{transform:translateY(-1px); border-color:rgba(57,255,20,.5); box-shadow:0 0 14px rgba(57,255,20,.14)}
+    .swatch-chip{width:20px; height:20px; border-radius:50%; border:1px solid rgba(255,255,255,.35); flex:0 0 20px}
+    .safeguard-box{margin-top:10px; padding:12px; border-radius:14px; border:1px solid rgba(255,255,255,.10); background:rgba(255,255,255,.03)}
+    .safeguard-title{font-size:13px; font-weight:700; color:var(--text); margin-bottom:6px}
+    .safeguard-list{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:8px}
+    .safeguard-note{font-size:12px; color:var(--muted); margin-top:8px; line-height:1.5}
+
+  
+    /* v7: visual distinction for custom input vs saved custom selection */
+    .custom-input-zone{
+      margin-top:8px; padding:10px; border-radius:13px;
+      border:1px solid rgba(179,0,255,.35);
+      background:linear-gradient(135deg, rgba(179,0,255,.12), rgba(255,26,255,.04));
+    }
+    .custom-saved-zone{
+      margin-top:10px; padding:10px; border-radius:13px;
+      border:1px solid rgba(57,255,20,.32);
+      background:linear-gradient(135deg, rgba(57,255,20,.10), rgba(0,255,153,.04));
+    }
+    .custom-zone-label{
+      display:flex; align-items:center; gap:7px; font-size:12px; font-weight:900;
+      letter-spacing:.5px; margin-bottom:8px; color:#fff;
+    }
+    .custom-input-zone .custom-zone-label{color:#ffd9ff}
+    .custom-saved-zone .custom-zone-label{color:#d9ffd8}
+    .custom-input-zone textarea{border-color:rgba(255,26,255,.65); background:rgba(24,0,34,.86)}
+    .custom-saved-zone select{border-color:rgba(57,255,20,.65); background:rgba(0,22,10,.86)}
+    .collapsible-panel-heading{cursor:pointer; user-select:none; display:flex; justify-content:space-between; align-items:center; gap:10px}
+    .collapse-indicator{font-size:12px; color:var(--green); border:1px solid rgba(57,255,20,.35); border-radius:999px; padding:5px 9px; white-space:nowrap}
+    .collapsed-panel-body{display:none}
+    .collapsible-title{cursor:pointer; user-select:none; padding:13px 14px; border-radius:14px; border:1px solid rgba(57,255,20,.18); background:rgba(0,0,0,.20); justify-content:space-between}
+    .collapsible-title::after{content:'展開'; margin-left:auto; font-size:12px; color:var(--green); border:1px solid rgba(57,255,20,.25); padding:3px 8px; border-radius:999px}
+    .collapsible-title.open::after{content:'收合'}
+    .section-collapsed{display:none}
+
+  
+    /* v8: make expanded custom areas wider and easier to type */
+    .field.custom-expanded{grid-column:1 / -1 !important}
+    .custom-wrap.show{width:100%}
+    .field.custom-expanded .custom-input-zone textarea,
+    .field.custom-expanded > textarea{
+      min-height:190px;
+      font-size:15px;
+      line-height:1.7;
+    }
+    .field.custom-expanded .custom-save-tools{grid-template-columns:1fr}
+    .field.custom-expanded .custom-save-row{grid-template-columns:minmax(0,1fr) auto}
+    @media (max-width:760px){
+      .field.custom-expanded .custom-input-zone textarea{min-height:160px}
+      .field.custom-expanded .custom-save-row{grid-template-columns:1fr}
+    }
+
+  
+    /* v9: custom checkbox before each field title */
+    .field-label-row{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+    .field-title-with-check{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:900; color:#eadfff}
+    .field-title-with-check input{width:auto; min-height:auto; accent-color:var(--green); transform:scale(1.05)}
+    .custom-toggle-hint{font-size:12px; color:var(--muted); font-weight:700}
+    .field.custom-active > select{opacity:.55; filter:saturate(.75)}
+    .field.custom-active .helper{border-left-color:var(--pink); background:rgba(255,26,255,.07)}
+    .template-formula-toggle{display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:13px; font-weight:900; color:#eadfff}
+    .template-formula-toggle input{width:auto; min-height:auto; accent-color:var(--green)}
+
+  
+    /* v11: every item title layout like template block */
+    .field-title-only{display:block; font-size:13px; font-weight:900; color:#eadfff; margin-bottom:8px}
+    .custom-check-row{display:flex; align-items:center; gap:10px; font-size:13px; font-weight:900; color:#eadfff; margin:0 0 10px 0; width:max-content}
+    .custom-check-row input{width:auto; min-height:auto; accent-color:var(--green); transform:scale(1.05)}
+    .field-label-row{justify-content:flex-start !important; display:block !important}
+    .custom-toggle-hint{display:none !important}
+    .field-title-with-check{display:block !important}
+
+  
+    /* v12: custom swatch save/load/delete */
+    .swatch-save-box{
+      margin-top:10px; padding:10px; border-radius:14px;
+      border:1px solid rgba(57,255,20,.28);
+      background:rgba(57,255,20,.055);
+      display:grid; gap:8px;
+    }
+    .swatch-save-row{display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center}
+    .saved-swatch-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; margin-top:8px}
+    .saved-swatch-item{display:grid; grid-template-columns:1fr auto; gap:6px; align-items:center}
+    .saved-swatch-item .swatch-btn{min-height:38px}
+    .delete-swatch-btn{padding:8px 10px; border-radius:10px; color:#fff; background:rgba(255,40,90,.20); border:1px solid rgba(255,40,90,.4); cursor:pointer}
+    @media (max-width:760px){.swatch-save-row{grid-template-columns:1fr}.saved-swatch-item{grid-template-columns:1fr}}
+
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>2Y的AI捏圖提示詞</h1>
+      <p class="subtitle">適用於 GPT Image2 的 HTML 提示詞生成器。先選不同用途模板與提示詞公式，再依照 7 大區塊填入人物、場景、構圖、氛圍與整體設計。草稿區會即時顯示中文提示詞細節，按下「生成提示詞」後才會在右側輸出完整版本。</p>
+    </div>
+    <div class="badge">Horror Rock Neon UI</div>
+  </header>
+
+  <main>
+
+    <div class="left-stack">
+      <section class="panel">
+        <h2>① 智慧分類與色調小遊戲</h2>
+        <div class="panel-body smart-grid">
+          <div class="group-card">
+            <div class="section-title" style="margin-top:0;">關鍵字 / 元素智慧分類</div>
+            <div class="field">
+              <label for="keywordInput">自由輸入關鍵字 / 元素</label>
+              <textarea id="keywordInput" placeholder="例：銀白短髮、灰色貓眼、黑金西裝、皮革、鏈條、雨夜城市街道、霓虹、回眸、害羞、電影海報、9:16 或 2:3"></textarea>
+              <div class="keyword-example">按下「幫我分類」後，系統會先自動補齊全部欄位，再把你輸入的關鍵字固定到對應欄位；若已使用 RGB 調色盤，分類時不會覆蓋調色盤設定。</div>
+            </div>
+            <div class="actions">
+              <button id="classifyBtn" type="button" class="secondary">幫我分類</button>
+            </div>
+          </div>
+
+          <div class="group-card">
+            <div class="section-title" style="margin-top:0;">色調小遊戲：RGB 環狀調色盤</div>
+            <div class="color-game">
+              <div class="color-wheel-wrap">
+                <div id="colorWheel" class="color-wheel">
+                  <div id="colorPointer" class="color-pointer"></div>
+                </div>
+                <div id="colorSwatch" class="swatch"></div>
+                <div id="colorReadout" class="note">RGB(179, 0, 255)｜#B300FF｜濃淡 100%</div>
+              </div>
+              <div>
+                <div class="slider-row"><label>R</label><input id="rgbR" type="range" min="0" max="255" value="179"><input id="rgbRNum" type="number" min="0" max="255" value="179"></div>
+                <div class="slider-row"><label>G</label><input id="rgbG" type="range" min="0" max="255" value="0"><input id="rgbGNum" type="number" min="0" max="255" value="0"></div>
+                <div class="slider-row"><label>B</label><input id="rgbB" type="range" min="0" max="255" value="255"><input id="rgbBNum" type="number" min="0" max="255" value="255"></div>
+                <div class="slider-row"><label>濃淡</label><input id="rgbDepth" type="range" min="20" max="160" value="100"><input id="rgbDepthNum" type="number" min="20" max="160" value="100"></div>
+                <div class="note">按「完成」後，會先隨機生成其餘項目，再把衣服、飾品、道具、物品、色調與光影統一套用這個 RGB 顏色。</div>
+                <div class="actions">
+                  <button id="applyColorBtn" type="button">完成</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>② 提示詞設定區</h2>
+      <div class="panel-body">
+        <div class="group-card">
+          <div class="grid">
+            <div class="field">
+              <label for="templateSelect">不同用途的完整模板</label>
+              <select id="templateSelect"></select>
+              <div id="templateHelper" class="helper"></div>
+              <div id="templateCustomWrap" class="custom-wrap">
+                <textarea id="templateCustom" placeholder="請輸入自訂模板內容，例如：適合小說封面、人物偏下、上方留書名空間、背景要有故事氛圍"></textarea>
+              </div>
+            </div>
+            <div class="field">
+              <label for="formulaSelect">提示詞組合公式</label>
+              <select id="formulaSelect"></select>
+              <div id="formulaHelper" class="helper"></div>
+              <div id="formulaCustomWrap" class="custom-wrap">
+                <textarea id="formulaCustom" placeholder="請輸入自訂提示詞組合公式，例如：主體｜外貌｜服裝｜表情｜場景｜構圖｜光影｜色調｜畫風｜品質"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">第一部分：人物設計</div>
+        <div class="group-card">
+          <div class="field">
+            <label for="subjectType">主體類型</label>
+            <select id="subjectType"></select>
+            <div class="note">選擇不同主體類型後，下方會自動切換單人、雙人或多人設定表單。</div>
+          </div>
+          <div id="multiTools" class="actions hidden">
+            <button id="addPersonBtn" type="button" class="tiny-btn secondary">＋ 新增一位人物</button>
+          </div>
+          <div id="peopleContainer"></div>
+
+          <div class="sub-title">人物姿勢與表情</div>
+          <div class="grid three">
+            <div id="field-pose"></div>
+            <div id="field-expression"></div>
+            <div id="field-gaze"></div>
+          </div>
+        </div>
+
+        <div class="section-title">第二部分：場景設計</div>
+        <div class="group-card">
+          <div class="grid three">
+            <div id="field-scene"></div>
+            <div id="field-foreground"></div>
+            <div id="field-background"></div>
+          </div>
+        </div>
+
+        <div class="section-title">第三部分：時空設計</div>
+        <div class="group-card">
+          <div class="grid">
+            <div id="field-time"></div>
+            <div id="field-weather"></div>
+          </div>
+        </div>
+
+        <div class="section-title">第四部分：構圖設計</div>
+        <div class="group-card">
+          <div class="grid three">
+            <div id="field-composition"></div>
+            <div id="field-shot"></div>
+            <div id="field-lens"></div>
+            <div id="field-angle"></div>
+            <div id="field-motion"></div>
+            <div id="field-prop"></div>
+          </div>
+        </div>
+
+        <div class="section-title">第五部分：氛圍設計</div>
+        <div class="group-card">
+          <div class="grid three">
+            <div id="field-atmosphere"></div>
+            <div id="field-lighting"></div>
+            <div id="field-colorTone"></div>
+          </div>
+        </div>
+
+        <div class="section-title">第六部分：畫面設計</div>
+        <div class="group-card">
+          <div class="grid">
+            <div id="field-style"></div>
+            <div id="field-material"></div>
+          </div>
+        </div>
+
+        <div class="section-title">第七部分：整體設計</div>
+        <div class="group-card">
+          <div class="grid">
+            <div id="field-quality"></div>
+            <div id="field-ratio"></div>
+          </div>
+          <div class="field" style="margin-top:12px;">
+            <label for="detailWords">細節詞（自填）</label>
+            <textarea id="detailWords" placeholder="例如：眼睛清楚、虹膜細節精緻、髮絲分明、布料紋理清楚、光影層次細膩、背景散景柔和"></textarea>
+          </div>
+          <div class="field" style="margin-top:12px;">
+            <label>負面提示詞分類（複選）</label>
+            <div id="negativeList" class="negative-list"></div>
+            <div id="safeguardBox" class="safeguard-box"></div>
+          </div>
+        </div>
+
+        <div class="section-title">草稿區</div>
+        <div class="draft-box">
+          <div class="note" style="margin-bottom:8px;">草稿區會即時顯示你目前下拉選擇與自填內容的中文提示詞詳細內容。按下「生成提示詞」後，右側才會依照草稿區輸出完整提示詞。</div>
+          <textarea id="draftArea" readonly></textarea>
+        </div>
+
+        <div class="actions">
+          <button id="generateBtn" type="button">生成提示詞</button>
+          <button id="randomBtn" type="button" class="secondary">隨機選項</button>
+          <button id="resetBtn" type="button" class="ghost">清空重置</button>
+        </div>
+      </div>
+    </section>
+
+    </div>
+
+    <aside class="panel output-card">
+      <h2>③ GPT Image2 提示詞輸出</h2>
+      <div class="tabs">
+        <button class="tab active" data-tab="zh">中文提示詞</button>
+        <button class="tab" data-tab="en">英文提示詞</button>
+        <button class="tab" data-tab="bi">雙語提示詞</button>
+        <button class="tab" data-tab="neg">負面提示詞</button>
+      </div>
+      <div class="panel-body">
+        <p class="mini">只有按下「生成提示詞」後，這裡才會更新。輸出內容不會包含生成器名稱與額外說明段落。</p>
+        <textarea id="outputArea" readonly placeholder="請先在左側完成選擇，然後按下「生成提示詞」。"></textarea>
+        <div id="outputCounter" class="counter">0 字</div>
+        <div class="actions">
+          <button id="copyCurrentBtn" type="button">複製目前內容</button>
+          <button id="copyAllBtn" type="button" class="secondary">複製全部版本</button>
+        </div>
+        <div class="pill-row">
+          <span class="pill">草稿即時預覽</span>
+          <span class="pill">中文/英文/雙語輸出</span>
+          <span class="pill">負面詞複選</span>
+          <span class="pill">自訂欄位</span>
+        </div>
+        <div class="footer-note">如果你要手機桌布、電影海報、角色設定圖、書封、劇照、拍貼機或商品圖，可以先從「不同用途的完整模板」開始選，再逐步補完其餘區塊。</div>
+      </div>
+    </aside>
+  </main>
+</div>
+<div id="toast" class="toast">已複製</div>
+<script>
+const subjectTypes = [
+  {value:'single_female', label:'單人圖：一位成年女人', count:1, roles:['女性']},
+  {value:'single_male', label:'單人圖：一位成年男人', count:1, roles:['男性']},
+  {value:'pair_mf', label:'雙人圖：一位成年男人與一位成年女人', count:2, roles:['男性','女性']},
+  {value:'pair_ff', label:'雙人圖：兩位成年女人', count:2, roles:['女性','女性']},
+  {value:'pair_mm', label:'雙人圖：兩位成年男人', count:2, roles:['男性','男性']},
+  {value:'multi_custom', label:'多人圖（自訂）', count:3, roles:['人物一','人物二','人物三'], multi:true}
+];
+
+const templates = [
+  {label:'社群頭像模板', zh:'1:1方形頭像比例，人物臉部清晰置中，肩上景，背景簡潔柔和，小尺寸也能辨識五官，適合社群頭像與角色頭像。', en:'1:1 square profile picture ratio, clear centered face, head-and-shoulders framing, simple soft background, recognizable facial features even at small size, suitable for profile or character icon.', hint:'適合：IG頭像、Threads頭像、X頭像、Discord頭像、角色頭像。'},
+  {label:'IG / 小紅書社群貼文模板', zh:'4:5直式社群貼文比例，人物佔畫面中央偏大，背景柔和好看但不雜亂，適合穿搭、咖啡廳、街拍與生活感寫真。', en:'4:5 vertical social media post ratio, subject large near the center, soft attractive but uncluttered background, suitable for outfit posts, cafes, street style, and lifestyle portraits.', hint:'適合：IG貼文、小紅書封面、穿搭照、生活感寫真。'},
+  {label:'手機桌布模板', zh:'9:16直式手機桌布比例，人物位於畫面下半部，上方保留大量乾淨留白，背景柔和不雜亂，無文字，適合手機鎖屏。', en:'9:16 vertical phone wallpaper ratio, subject placed in the lower half, large clean negative space at the top, soft uncluttered background, no text, suitable for phone lock screen.', hint:'適合：手機鎖屏、主畫面、角色桌布、情侶桌布。'},
+  {label:'電影劇照模板', zh:'16:9橫式電影比例，寬銀幕構圖，人物位於畫面一側，另一側保留情緒與場景空間，像電影中的某一幕。', en:'16:9 horizontal cinematic ratio, widescreen composition, subject placed on one side, emotional and environmental space on the other side, like a movie still.', hint:'適合：劇情圖、雨夜街道、懸疑片段、雙人對望。'},
+  {label:'電影海報模板', zh:'2:3直式電影海報比例，人物主視覺強烈，上方或下方保留標題排版空間，但不要生成文字，適合主視覺海報。', en:'2:3 vertical movie poster ratio, strong key visual subject, reserve title space at the top or bottom, but do not generate text, suitable for poster design.', hint:'適合：電影海報、角色海報、懸疑海報、奇幻海報。'},
+  {label:'書封模板', zh:'2:3直式書籍封面比例，人物位於畫面中央偏下，上方保留書名空間，下方保留作者名空間，但不要生成文字，背景需有敘事感。', en:'2:3 vertical book cover ratio, subject slightly lower in the center, title space at the top and author space at the bottom, but do not generate text, with a narrative background.', hint:'適合：小說封面、同人書封、奇幻書封、愛情書封。'},
+  {label:'角色設定圖模板', zh:'直式角色設定圖比例，人物全身完整入鏡，從頭到腳清楚可見，白色乾淨背景，不裁切頭部與手腳，適合人設展示。', en:'Vertical character design sheet ratio, full body fully visible from head to toe, clean white background, no cropped head or limbs, suitable for character design display.', hint:'適合：角色卡、立繪、遊戲角色設定、服裝展示。'},
+  {label:'拍貼機模板', zh:'3:4直式拍貼比例，多格排版，人物靠近鏡頭，帶有可愛貼紙與手繪塗鴉，直打閃光燈，適合拍貼機風格。', en:'3:4 vertical photo booth ratio, multi-frame layout, subjects close to the camera, cute stickers and doodles, direct flash lighting, suitable for photo booth style.', hint:'適合：拍貼機、朋友合照、情侶拍貼、可愛社群圖。'},
+  {label:'商品 / 甜點展示模板', zh:'1:1或4:5比例，主體清楚置中，盤面或陳列乾淨，材質與光影清楚，背景簡潔柔和虛化，適合商品與甜點展示。', en:'1:1 or 4:5 ratio, clearly centered main object, clean plating or arrangement, clear material and lighting details, simple softly blurred background, suitable for product and dessert presentation.', hint:'適合：商品展示、美食攝影、甜點圖、菜單圖、廣告圖。'},
+  {label:'奇幻概念藝術模板', zh:'16:9或21:9比例，強調大場景、世界觀、深景深與體積光，人物可相對較小，被壯闊環境包圍。', en:'16:9 or 21:9 ratio, emphasizing grand environments, worldbuilding, deep depth of field, and volumetric lighting, with the subject potentially smaller within a vast scene.', hint:'適合：神殿、雲海、魔法森林、史詩戰場、世界觀視覺。'},
+  {label:'恐怖／懸疑劇照模板', zh:'16:9橫式比例，低調光影、遮擋、壓迫感空間與詭譎氛圍並重，像驚悚電影中的定格劇照。', en:'16:9 horizontal ratio, balancing low-key lighting, occlusion, oppressive space, and eerie atmosphere, like a frozen frame from a horror thriller.', hint:'適合：恐怖場景、走廊、鏡中視角、地下室、心理驚悚。'},
+  {label:'自訂', zh:'', en:'', hint:'選擇自訂後，可自行填寫完整模板內容。', custom:true}
+];
+
+const formulas = [
+  {label:'萬用完整公式', zh:'主體｜外貌｜服裝｜材質｜姿勢｜動態｜表情｜眼神｜道具｜場景｜時間天氣｜前景後景｜景別｜構圖｜視角｜鏡頭｜光影｜色調｜氛圍｜畫風｜比例用途｜品質｜細節詞｜負面提示詞', en:'subject | appearance | outfit | material | pose | motion | expression | gaze | prop | scene | time and weather | foreground and background | shot | composition | angle | lens | lighting | color tone | atmosphere | style | ratio and use | quality | detail words | negative prompt', hint:'適合：需要高可控度、完整指定畫面的提示詞。'},
+  {label:'人像寫真公式', zh:'主體｜外貌｜服裝｜表情｜眼神｜景別｜鏡頭｜光影｜色調｜畫風｜品質', en:'subject | appearance | outfit | expression | gaze | shot | lens | lighting | color tone | style | quality', hint:'適合：單人寫真、韓系人像、社群貼文、頭像。'},
+  {label:'電影劇照公式', zh:'主體｜姿勢情緒｜場景｜時間天氣｜構圖｜鏡頭｜光影｜色調｜氛圍｜畫風', en:'subject | emotional pose | scene | time and weather | composition | lens | lighting | color tone | atmosphere | style', hint:'適合：電影感畫面、故事感橫圖、懸疑劇照。'},
+  {label:'角色設定圖公式', zh:'主體｜外貌｜服裝細節｜白背景｜全身完整｜正面視角｜標準鏡頭｜柔和棚拍光｜設定圖風格', en:'subject | appearance | outfit details | white background | full body | front view | standard lens | soft studio lighting | character sheet style', hint:'適合：角色卡、立繪、服裝設定圖。'},
+  {label:'簡潔穩定公式', zh:'主體｜服裝｜場景｜鏡頭｜光影｜色調｜氛圍｜畫風｜品質', en:'subject | outfit | scene | lens | lighting | color tone | atmosphere | style | quality', hint:'適合：快速生圖、簡單畫面需求。'},
+  {label:'自訂', zh:'', en:'', hint:'選擇自訂後，可自行輸入提示詞組合公式。', custom:true}
+];
+
+const optionSets = {
+  pose: [
+    {label:'自然站姿', zh:'自然站姿，身體放鬆，肩膀自然下沉，雙手自然垂落，姿勢乾淨穩定。', en:'natural standing pose, relaxed body, naturally lowered shoulders, hands resting naturally, clean and stable posture.', hint:'適合：角色設定圖、時尚人像、全身圖、證件風設定圖。'},
+    {label:'直立自然站姿', zh:'直立自然站姿，重心穩定，身形清楚，姿勢端正，適合完整展示服裝與身材比例。', en:'natural upright standing pose, stable center of gravity, clear body silhouette, upright posture, ideal for showing the full outfit and body proportion.', hint:'適合：全身立繪、角色設定圖、服裝展示。'},
+    {label:'自然坐姿', zh:'自然坐姿，姿勢放鬆，肢體不僵硬，帶有生活感與親近感。', en:'natural sitting pose, relaxed posture, non-stiff limbs, conveying a sense of everyday intimacy.', hint:'適合：咖啡廳、室內寫真、生活感人像。'},
+    {label:'回眸姿勢', zh:'回眸姿勢，人物轉身或微微回頭，視線朝向鏡頭或畫面外，帶有敘事感與情緒張力。', en:'looking-back pose, the subject turns or slightly looks back, eyes toward the camera or outside the frame, with narrative and emotional tension.', hint:'適合：浪漫圖、劇照、情緒人像、花園場景。'},
+    {label:'靠牆站姿', zh:'靠牆站姿，身體微微依靠牆面，姿態自然帶有冷感與街拍感。', en:'leaning against a wall, naturally resting against the wall with a cool street-style vibe.', hint:'適合：都市街景、港風、電影感、街拍。'},
+    {label:'轉身瞬間', zh:'轉身瞬間，捕捉動態中的身體旋轉感，髮絲與衣襬可自然帶動畫面。', en:'caught mid-turn, capturing the rotational motion of the body, with hair and clothing adding movement.', hint:'適合：夢幻人像、動態劇照、花園、舞台。'},
+    {label:'手插口袋', zh:'手插口袋，姿勢帶有隨性與冷靜感，整體氣質俐落。', en:'hands in pockets, creating a casual and calm pose with a neat overall attitude.', hint:'適合：男生寫真、街拍、西裝、冷感人物。'},
+    {label:'雙人牽手', zh:'雙人牽手，兩位人物互動自然，情感連結清楚，關係感明確。', en:'two people holding hands, natural interaction with clear emotional connection and relationship.', hint:'適合：情侶照、雙人互動、手機桌布、劇情圖。'},
+    {label:'雙人額頭相抵', zh:'雙人額頭相抵，距離親密，情緒柔和而專注，氣氛浪漫。', en:'two people touching foreheads, intimate distance, gentle and focused emotion, romantic mood.', hint:'適合：情侶寫真、手機桌布、浪漫海報。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入姿勢描述。'}
+  ],
+  expression: [
+    {label:'溫柔微笑', zh:'表情溫柔微笑，嘴角自然上揚，神情柔和，帶有親近感。', en:'a gentle smile, naturally lifted lips, soft and approachable expression.', hint:'適合：韓系寫真、生活感人像、情侶照、治癒氛圍。'},
+    {label:'淡淡微笑', zh:'表情淡淡微笑，情緒收斂，不過度張揚，氣質安靜細膩。', en:'a subtle smile, restrained emotion, quiet and delicate overall mood.', hint:'適合：文藝寫真、書封、花園、柔和氛圍。'},
+    {label:'冷淡表情', zh:'表情冷淡克制，情緒收斂，臉部線條乾淨，氣場偏冷。', en:'a cold and restrained expression, emotion held back, clean facial lines, cool presence.', hint:'適合：都市電影感、黑色西裝、時尚大片、懸疑劇照。'},
+    {label:'冷笑表情', zh:'表情帶有冷笑或淡淡譏諷感，氣質危險又迷人。', en:'a cold smirk or faintly mocking expression, giving a dangerous yet charming aura.', hint:'適合：暗黑華麗、懸疑人像、角色海報。'},
+    {label:'憂鬱表情', zh:'表情憂鬱，情緒低沉，像是心事未說出口，帶有壓抑感。', en:'a melancholic expression, low mood, as if holding back unspoken thoughts.', hint:'適合：雨夜劇照、離別感海報、情緒特寫。'},
+    {label:'神秘微笑', zh:'表情神秘微笑，帶有不可言說的情緒與曖昧感。', en:'a mysterious smile, carrying an unspoken emotional ambiguity.', hint:'適合：哥德、暗黑、奇幻、懸疑題材。'},
+    {label:'疲憊表情', zh:'表情疲憊，眼神略顯沉重，帶有消耗後的脆弱感。', en:'a tired expression, slightly heavy gaze, with a sense of post-exhaustion vulnerability.', hint:'適合：都市夜景、劇照、情緒角色圖。'},
+    {label:'害羞表情', zh:'表情害羞，臉部微微緊張或帶淡淡羞赧，情緒柔軟。', en:'a shy expression, slightly tense or bashful face, with a soft emotional tone.', hint:'適合：拍貼機、甜美風格、戀愛氛圍。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入表情描述。'}
+  ],
+  gaze: [
+    {label:'柔和眼神', zh:'眼神柔和，視線溫柔不銳利，帶有細膩情緒。', en:'soft gaze, gentle eyes without sharpness, conveying delicate emotion.', hint:'適合：溫柔寫真、治癒氛圍、情侶照。'},
+    {label:'直視鏡頭', zh:'眼神直視鏡頭，主體存在感強，與觀者直接建立連結。', en:'direct gaze at the camera, giving the subject a strong presence and direct connection with the viewer.', hint:'適合：頭像、海報、時尚大片、角色圖。'},
+    {label:'疏離眼神', zh:'眼神疏離，視線帶有距離感，情緒內斂而冷靜。', en:'distant gaze, emotionally restrained and detached.', hint:'適合：都市電影感、冷色調人像、懸疑風格。'},
+    {label:'銳利眼神', zh:'眼神銳利，視線集中有壓迫感，主體氣場強烈。', en:'sharp gaze, focused and intense, with a strong imposing presence.', hint:'適合：角色海報、權力感人像、戰鬥感角色。'},
+    {label:'看向遠方', zh:'眼神看向遠方，帶有思考、思念或等待的情緒。', en:'gazing into the distance, suggesting contemplation, longing, or waiting.', hint:'適合：離別感畫面、手機桌布、劇照、海邊場景。'},
+    {label:'回眸眼神', zh:'眼神回眸，與轉身姿勢搭配自然，帶有故事感與吸引力。', en:'looking-back gaze, naturally paired with a turning pose, adding story and attraction.', hint:'適合：花園、浪漫寫真、電影感畫面。'},
+    {label:'空洞眼神', zh:'眼神空洞，情緒被抽離，呈現壓抑或詭異感。', en:'empty gaze, emotionally drained, creating a sense of suppression or eeriness.', hint:'適合：恐怖、驚悚、心理懸疑。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入眼神描述。'}
+  ],
+  scene: [
+    {label:'溫暖咖啡廳窗邊', zh:'主場景是溫暖咖啡廳窗邊，室內帶有柔和窗光與舒適生活感，桌面與木質元素可增加溫度。', en:'the main scene is a warm café by the window, with soft window light and a cozy lifestyle feeling, enhanced by tabletop and wooden elements.', hint:'適合：日常寫真、治癒氛圍、甜點圖、情侶照。'},
+    {label:'雨夜城市街道', zh:'主場景是雨夜城市街道，地面潮濕反射霓虹光，具有都市電影感與情緒空間。', en:'the main scene is a rainy city street at night, with wet ground reflecting neon lights and strong urban cinematic mood.', hint:'適合：電影劇照、懸疑圖、港風、冷感人像。'},
+    {label:'浪漫黃昏花園', zh:'主場景是浪漫黃昏花園，花叢與夕陽色光交織，畫面柔和夢幻。', en:'the main scene is a romantic garden at golden hour, where flowers and sunset light create a soft dreamy image.', hint:'適合：浪漫寫真、書封、夢幻風、情侶圖。'},
+    {label:'巨大神殿與雲海', zh:'主場景是巨大神殿與雲海，建築壯觀且帶有神聖感，適合建立世界觀。', en:'the main scene is a giant temple and sea of clouds, grand and sacred, ideal for worldbuilding.', hint:'適合：奇幻概念圖、史詩場景、角色主視覺。'},
+    {label:'空蕩昏暗走廊', zh:'主場景是空蕩昏暗走廊，空間狹長，光線稀少，帶有壓迫與詭譎感。', en:'the main scene is an empty dim hallway, long and narrow with scarce light, creating oppressive eeriness.', hint:'適合：恐怖劇照、驚悚畫面、心理懸疑。'},
+    {label:'華麗演唱會舞台', zh:'主場景是華麗演唱會舞台，有聚光燈、煙霧與燈海，舞台感強烈。', en:'the main scene is a glamorous concert stage with spotlights, smoke, and audience lights, creating a strong performance vibe.', hint:'適合：偶像海報、舞台照、K-pop風。'},
+    {label:'粉色拍貼機空間', zh:'主場景是粉色拍貼機空間，近距離、可愛、帶塗鴉與貼紙感。', en:'the main scene is a pink photo booth space, close-up, cute, with doodle and sticker aesthetics.', hint:'適合：拍貼機、可愛互動、朋友或情侶合照。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入主場景描述。'}
+  ],
+  foreground: [
+    {label:'花瓣前景', zh:'前景有花瓣並柔和虛化，增加浪漫感與空間層次。', en:'softly blurred flower petals in the foreground, adding romance and spatial depth.', hint:'適合：花園、夢幻寫真、浪漫圖。'},
+    {label:'雨滴玻璃前景', zh:'前景有帶雨滴的玻璃或水珠，形成朦朧層次與情緒隔閡感。', en:'foreground rain-speckled glass or droplets, creating hazy layering and emotional distance.', hint:'適合：雨夜、都市劇照、情緒人像。'},
+    {label:'煙霧前景', zh:'前景有淡淡煙霧或霧氣柔和虛化，增強神秘與氛圍感。', en:'softly blurred smoke or mist in the foreground, enhancing mystery and atmosphere.', hint:'適合：暗黑、奇幻、恐怖、舞台場景。'},
+    {label:'光斑前景', zh:'前景有柔和光斑與散景，畫面更夢幻也更有攝影感。', en:'soft bokeh and light flares in the foreground, making the image dreamier and more photographic.', hint:'適合：韓系寫真、夜景、拍貼機、浪漫圖。'},
+    {label:'欄杆或門框前景', zh:'前景有欄杆、門框或遮擋物，形成框景效果與偷窺感。', en:'foreground railings, doorframes, or occlusions create a frame-within-frame effect and voyeuristic tension.', hint:'適合：電影劇照、懸疑畫面、故事感構圖。'},
+    {label:'無明顯前景', zh:'前景保持乾淨簡潔，不額外放置強烈元素，讓主體更直接突出。', en:'a clean and simple foreground without strong extra elements, allowing the subject to stand out directly.', hint:'適合：頭像、角色設定圖、商品圖。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入前景描述。'}
+  ],
+  background: [
+    {label:'柔和散景後景', zh:'後景形成柔和散景，背景細節存在但不搶主體，景深層次明確。', en:'the background forms soft bokeh, preserving scene detail without overpowering the subject.', hint:'適合：人像寫真、咖啡廳、夜景、社群貼文。'},
+    {label:'霓虹街道後景', zh:'後景是霓虹街道與燈光反射，帶有都市感與電影感。', en:'the background is a neon-lit street with reflected lights, creating an urban cinematic feel.', hint:'適合：港風、都市劇照、雨夜圖。'},
+    {label:'神殿石柱後景', zh:'後景是高聳石柱與巨大建築空間，展現壯闊世界觀。', en:'the background features towering columns and monumental architecture, showing grand worldbuilding.', hint:'適合：奇幻概念圖、史詩畫面。'},
+    {label:'花園與夕陽後景', zh:'後景是花園與夕陽光暈，色彩柔和浪漫。', en:'the background is a garden with sunset glow, soft and romantic in color.', hint:'適合：浪漫寫真、書封、情侶圖。'},
+    {label:'空蕩走廊後景', zh:'後景是狹長走廊或深處黑暗空間，營造壓迫與未知感。', en:'the background is a long corridor or dark recess, creating pressure and a sense of the unknown.', hint:'適合：恐怖、懸疑、驚悚題材。'},
+    {label:'白色乾淨背景', zh:'後景是白色乾淨背景，無多餘元素，專注展示角色與服裝。', en:'the background is clean white with no extra elements, focusing on the character and outfit.', hint:'適合：角色設定圖、商品圖、設計板。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入後景描述。'}
+  ],
+  time: [
+    {label:'清晨', zh:'時間為清晨，光線乾淨柔和，空氣感清新。', en:'the time is early morning, with clean soft light and fresh atmosphere.', hint:'適合：治癒風格、戶外寫真、森林、花園。'},
+    {label:'午後', zh:'時間為午後，光線溫暖自然，生活感較強。', en:'the time is afternoon, with warm natural light and a stronger everyday feeling.', hint:'適合：咖啡廳、日常寫真、街拍。'},
+    {label:'黃昏', zh:'時間為黃昏，暖金色光線柔和包覆主體，帶有情緒與浪漫感。', en:'the time is golden hour, with warm golden light gently wrapping the subject, creating emotion and romance.', hint:'適合：浪漫圖、花園、書封、海報。'},
+    {label:'藍調時刻', zh:'時間為藍調時刻，天色介於日落與夜晚之間，帶有高級電影感。', en:'the time is blue hour, between sunset and night, with a refined cinematic mood.', hint:'適合：電影劇照、都市夜景、情緒海報。'},
+    {label:'夜晚', zh:'時間為夜晚，燈光與暗部對比明顯，適合營造氣氛。', en:'the time is night, with stronger contrast between lights and shadows, ideal for mood building.', hint:'適合：霓虹、舞台、都市圖、恐怖圖。'},
+    {label:'深夜', zh:'時間為深夜，氣氛更安靜、更壓抑，也更具孤獨感。', en:'the time is late night, quieter, more oppressive, and more solitary in mood.', hint:'適合：懸疑、驚悚、孤獨感畫面。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入時間描述。'}
+  ],
+  weather: [
+    {label:'晴朗天氣', zh:'天氣為晴朗，光線明亮清晰，整體感覺乾淨開闊。', en:'the weather is sunny, with bright clear light and an open clean feel.', hint:'適合：戶外寫真、旅遊、生活感畫面。'},
+    {label:'陰天天氣', zh:'天氣為陰天，光線均勻柔和，色彩較低調。', en:'the weather is cloudy, with even soft light and lower-key colors.', hint:'適合：文藝風格、冷感寫真、情緒圖。'},
+    {label:'小雨天氣', zh:'天氣為小雨，空氣中帶有濕潤感，畫面柔和細膩。', en:'the weather is light rain, giving the air a humid feeling and the image a soft delicate tone.', hint:'適合：雨街、情緒圖、都市劇照。'},
+    {label:'大雨天氣', zh:'天氣為大雨，雨線與水花明顯，情緒張力較強。', en:'the weather is heavy rain, with visible rain streaks and splashes, adding stronger emotional tension.', hint:'適合：電影劇照、懸疑、情緒爆發畫面。'},
+    {label:'霧天天氣', zh:'天氣為霧天，空間層次朦朧，帶有未知與神秘感。', en:'the weather is foggy, giving the space hazy layering and a mysterious unknown quality.', hint:'適合：奇幻、恐怖、森林、神殿。'},
+    {label:'雪天天氣', zh:'天氣為雪天，畫面更安靜純淨，也帶冷感。', en:'the weather is snowy, making the image quieter, purer, and colder.', hint:'適合：冬日場景、孤獨感畫面、奇幻風格。'},
+    {label:'大風天氣', zh:'天氣為大風，人物髮絲與衣襬會有明顯動態。', en:'the weather is windy, causing hair and clothing to move visibly.', hint:'適合：動態人像、史詩圖、海邊、天台。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入天氣描述。'}
+  ],
+  composition: [
+    {label:'中心構圖', zh:'主構圖採用中心構圖，主體位於畫面中央，視覺焦點穩定集中。', en:'the main composition uses centered framing, with the subject in the center and a stable visual focus.', hint:'適合：頭像、海報、角色圖、證件風、正式構圖。'},
+    {label:'三分法構圖', zh:'主構圖採用三分法構圖，主體落在三分線或交點上，畫面更自然平衡。', en:'the main composition uses the rule of thirds, placing the subject along third lines or intersections for a natural balance.', hint:'適合：人像寫真、街拍、電影劇照、生活感畫面。'},
+    {label:'對稱構圖', zh:'主構圖採用對稱構圖，左右或上下平衡強烈，畫面儀式感與秩序感高。', en:'the main composition uses symmetry, creating strong balance and a ceremonial sense of order.', hint:'適合：神殿、建築、奇幻圖、正式海報。'},
+    {label:'留白構圖', zh:'主構圖保留大量留白，使主體更突出，也提供畫面呼吸感與排版空間。', en:'the main composition uses generous negative space, making the subject stand out while offering breathing room and layout space.', hint:'適合：手機桌布、海報、書封、極簡人像。'},
+    {label:'框景構圖', zh:'主構圖使用框景構圖，透過窗框、門框或遮擋物引導視線與建立故事感。', en:'the main composition uses frame-within-frame elements like windows, doors, or occlusion to guide the eye and add storytelling.', hint:'適合：電影劇照、懸疑、室內場景、街拍。'},
+    {label:'引導線構圖', zh:'主構圖使用引導線，利用道路、欄杆、建築線條將目光導向主體。', en:'the main composition uses leading lines such as roads, railings, or architectural lines to direct attention to the subject.', hint:'適合：都市圖、神殿、走廊、史詩場景。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入構圖描述。'}
+  ],
+  shot: [
+    {label:'大遠景', zh:'景別為大遠景，主體比例較小，重點放在壯闊場景與空間關係。', en:'the shot is an extreme wide shot, with a smaller subject and emphasis on the grand environment and spatial relationship.', hint:'適合：奇幻概念圖、史詩場景、環境主導畫面。'},
+    {label:'遠景', zh:'景別為遠景，可同時交代人物與環境，畫面敘事感較強。', en:'the shot is a wide shot, balancing both the subject and the environment for stronger narrative context.', hint:'適合：劇照、桌布、場景人像。'},
+    {label:'全景', zh:'景別為全景，人物全身完整入鏡，適合展示服裝、姿勢與身形。', en:'the shot is full body, clearly showing the entire figure for outfit, pose, and body proportion display.', hint:'適合：角色設定圖、全身寫真、服裝展示。'},
+    {label:'膝上景', zh:'景別為膝上景，人物從膝蓋以上入鏡，兼顧服裝與表情。', en:'the shot is a three-quarter shot from the knees up, balancing outfit display and facial expression.', hint:'適合：海報、人像、雜誌感構圖。'},
+    {label:'中近景', zh:'景別為中近景，人物上半身為主，臉部與情緒更清楚。', en:'the shot is a medium close-up, focusing on the upper body and making the face and emotion clearer.', hint:'適合：社群貼文、韓系寫真、情緒人像。'},
+    {label:'近景', zh:'景別為近景，主體距離鏡頭更近，情感連結強。', en:'the shot is close, bringing the subject nearer to the camera and strengthening emotional connection.', hint:'適合：頭像、拍貼機、情緒特寫。'},
+    {label:'臉部特寫', zh:'景別為臉部特寫，焦點集中在五官、眼神與情緒。', en:'the shot is a face close-up, focusing on facial features, gaze, and emotional expression.', hint:'適合：頭像、情緒特寫、封面主視覺。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入景別描述。'}
+  ],
+  lens: [
+    {label:'14mm超廣角鏡頭', zh:'使用14mm超廣角鏡頭，視野極大，透視強烈，前景與背景都具有震撼延伸感。', en:'using a 14mm ultra wide-angle lens, with a very wide field of view, strong perspective, and dramatic environmental extension.', hint:'適合：神殿、巨龍、仙境、史詩大場景。'},
+    {label:'24mm廣角鏡頭', zh:'使用24mm廣角鏡頭，人物與環境並重，場景空間感明確。', en:'using a 24mm wide-angle lens, balancing both subject and environment with clear spatial depth.', hint:'適合：古鎮、街景、武俠、環境人像。'},
+    {label:'35mm電影鏡頭', zh:'使用35mm電影鏡頭，自然視角與敘事感兼具，最有電影劇照感。', en:'using a 35mm cinematic lens, combining natural perspective and storytelling, giving a classic movie still look.', hint:'適合：電影劇照、劇情圖、情侶故事、街拍。'},
+    {label:'50mm標準鏡頭', zh:'使用50mm標準鏡頭，接近人眼視角，畫面自然舒適。', en:'using a 50mm standard lens, close to the human eye perspective, resulting in a natural comfortable image.', hint:'適合：日常生活、角色設定圖、寫真。'},
+    {label:'70mm人像鏡頭', zh:'使用70mm人像鏡頭，人物比例自然優美，適合雙人互動與劇情感。', en:'using a 70mm portrait lens, creating naturally flattering subject proportions ideal for two-person interaction and drama.', hint:'適合：雙人圖、互動照、棋局、戲劇場景。'},
+    {label:'85mm人像鏡頭', zh:'使用85mm人像鏡頭，背景柔和虛化，主體突出，五官更立體精緻。', en:'using an 85mm portrait lens, with soft background blur, strong subject isolation, and more sculpted facial features.', hint:'適合：美女、帥哥、婚紗、人像寫真、海報。'},
+    {label:'105mm特寫鏡頭', zh:'使用105mm特寫鏡頭，細節集中在臉部與情緒表現，散景高級。', en:'using a 105mm close-up lens, emphasizing facial details and emotional nuance with refined bokeh.', hint:'適合：回眸、情緒特寫、眼神主導畫面。'},
+    {label:'135mm長焦鏡頭', zh:'使用135mm長焦鏡頭，背景壓縮效果明顯，人物情緒更突出。', en:'using a 135mm telephoto lens, with strong background compression that emphasizes the subject’s emotion.', hint:'適合：離別、思念、催淚海報、情緒人像。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入鏡頭描述。'}
+  ],
+  angle: [
+    {label:'平視視角', zh:'視角採用平視視角，最自然穩定，也最接近真實觀看感。', en:'the angle is eye-level, the most natural and stable, closest to real human viewing.', hint:'適合：大多數人像、寫真、日常場景。'},
+    {label:'低角度仰視', zh:'視角採用低角度仰視，能強化人物氣場、權力感與壓迫感。', en:'the angle is low-angle, enhancing the subject’s presence, power, and intimidation.', hint:'適合：海報、史詩人物、時尚大片、主視覺。'},
+    {label:'高角度俯視', zh:'視角採用高角度俯視，可帶出脆弱感、可愛感或空間關係。', en:'the angle is high-angle, which can create vulnerability, cuteness, or stronger spatial context.', hint:'適合：甜美風、拍貼機、心理壓迫感畫面。'},
+    {label:'四分之三視角', zh:'視角採用四分之三視角，兼具立體感與自然感，是人像常用角度。', en:'the angle is three-quarter view, balancing dimensionality and natural appearance, common in portraiture.', hint:'適合：人像、海報、時尚圖。'},
+    {label:'背面視角', zh:'視角採用背面視角，重點落在背影、空間與情緒距離。', en:'the angle is back view, focusing on silhouette, space, and emotional distance.', hint:'適合：手機桌布、離別感、風景人像。'},
+    {label:'自拍視角', zh:'視角採用自拍視角，距離近，互動感強，畫面更生活化。', en:'the angle is selfie-style, close to the subject, with stronger intimacy and casual realism.', hint:'適合：拍貼機、社群自拍、生活快照。'},
+    {label:'荷蘭角視角', zh:'視角採用荷蘭角，畫面略為傾斜，製造不安與戲劇感。', en:'the angle is a Dutch angle, slightly tilted to create unease and drama.', hint:'適合：懸疑、驚悚、混亂場景。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入視角描述。'}
+  ],
+  motion: [
+    {label:'髮絲被微風吹動', zh:'動態感為髮絲被微風吹動，畫面輕盈自然。', en:'motion is shown through gently wind-blown hair, making the image feel light and natural.', hint:'適合：戶外寫真、花園、海邊、溫柔風格。'},
+    {label:'衣襬自然飄動', zh:'動態感為衣襬自然飄動，增加服裝層次與空氣感。', en:'motion is shown through naturally flowing clothing hems, adding layered fabric movement and airiness.', hint:'適合：長裙、長袍、史詩感角色、風中場景。'},
+    {label:'花瓣緩慢飄落', zh:'動態感為花瓣緩慢飄落，畫面帶有浪漫與夢幻氛圍。', en:'motion is shown through slowly falling petals, creating a romantic dreamy atmosphere.', hint:'適合：花園、浪漫寫真、書封。'},
+    {label:'雨滴落下並形成水花', zh:'動態感為雨滴落下並形成水花，環境更有真實與戲劇張力。', en:'motion is shown through raindrops falling and splashing, adding realism and dramatic tension.', hint:'適合：雨夜、電影劇照、情緒爆發畫面。'},
+    {label:'煙霧在空氣中流動', zh:'動態感為煙霧在空氣中流動，讓畫面更神秘、有層次。', en:'motion is shown through drifting smoke, adding mystery and atmospheric layering.', hint:'適合：暗黑、舞台、奇幻、恐怖。'},
+    {label:'發光粒子漂浮', zh:'動態感為發光粒子漂浮，畫面更夢幻，也增加奇幻氛圍。', en:'motion is shown through floating glowing particles, making the image dreamier and more fantastical.', hint:'適合：奇幻、動漫風、魔法森林。'},
+    {label:'車燈形成光軌', zh:'動態感為車燈形成光軌，城市夜景更有速度感與電影感。', en:'motion is shown through car light trails, giving city night scenes speed and cinematic energy.', hint:'適合：都市夜景、天台、街道、港風。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入動態感描述。'}
+  ],
+  prop: [
+    {label:'桌上有甜點與咖啡', zh:'道具為桌上的甜點與咖啡，能增加生活感與溫暖氛圍。', en:'the props are dessert and coffee on the table, adding warmth and daily-life atmosphere.', hint:'適合：咖啡廳、下午茶、人像寫真。'},
+    {label:'手中捧著陶瓷茶杯', zh:'道具為手中捧著陶瓷茶杯，讓姿勢更自然，也增加室內靜態感。', en:'the prop is a ceramic teacup held in the hands, creating a more natural pose and calm indoor feeling.', hint:'適合：咖啡廳、窗邊、治癒風格。'},
+    {label:'手中抱著花束', zh:'道具為手中抱著花束，視覺上更浪漫，也能強化情緒與角色氣質。', en:'the prop is a bouquet held in the arms, adding romance and reinforcing mood and character temperament.', hint:'適合：花束企劃、浪漫寫真、封面、海報。'},
+    {label:'手中拿著舊書', zh:'道具為手中拿著舊書，帶有文藝、知性或故事感。', en:'the prop is an old book held in the hand, bringing a literary, intellectual, or narrative feeling.', hint:'適合：書封、室內寫真、古典風、文藝風。'},
+    {label:'手中撐著雨傘', zh:'道具為手中撐著雨傘，可與雨景搭配，增加畫面情境。', en:'the prop is an umbrella held in hand, pairing naturally with rainy scenes and strengthening the setting.', hint:'適合：雨街、電影感、情緒場景。'},
+    {label:'黃銅燭台與燭火', zh:'道具為黃銅燭台與燭火，能增加古典、哥德與神秘感。', en:'the props are a brass candle holder and flame, adding classical gothic mystery.', hint:'適合：古堡、哥德、暗黑華麗、奇幻。'},
+    {label:'符咒與紅線', zh:'道具為符咒與紅線，具有東方神秘與儀式感。', en:'the props are talismans and red thread, carrying an Eastern mystical ritual feeling.', hint:'適合：靈異、奇幻、中式元素、恐怖甜美風。'},
+    {label:'無明顯道具', zh:'畫面不強調明顯道具，讓焦點集中在人物、表情與氛圍。', en:'the image does not emphasize obvious props, keeping focus on the subject, expression, and atmosphere.', hint:'適合：頭像、設定圖、純人像。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入道具描述。'}
+  ],
+  atmosphere: [
+    {label:'溫柔治癒氛圍', zh:'主氛圍為溫柔治癒，畫面整體柔和、安靜、讓人放鬆。', en:'the main atmosphere is gentle and healing, with an overall soft, quiet, and relaxing mood.', hint:'適合：咖啡廳、韓系寫真、生活感畫面。'},
+    {label:'浪漫夢幻氛圍', zh:'主氛圍為浪漫夢幻，畫面帶有輕柔、柔焦、發光與柔和情緒。', en:'the main atmosphere is romantic and dreamy, with softness, glow, and gentle emotion.', hint:'適合：花園、情侶圖、書封、桌布。'},
+    {label:'憂鬱都市電影感氛圍', zh:'主氛圍為憂鬱都市電影感，帶有孤獨、冷色與故事張力。', en:'the main atmosphere is melancholic urban cinematic, carrying loneliness, cool tones, and narrative tension.', hint:'適合：雨夜街道、港風、電影劇照。'},
+    {label:'暗黑華麗氛圍', zh:'主氛圍為暗黑華麗，黑色、金屬、絲絨與戲劇感並存。', en:'the main atmosphere is dark and ornate, combining black, metallic details, velvet textures, and theatrical mood.', hint:'適合：哥德、古堡、角色海報、時尚圖。'},
+    {label:'哥德神秘氛圍', zh:'主氛圍為哥德神秘，畫面帶有古典黑暗、宗教感與未知氣息。', en:'the main atmosphere is gothic and mysterious, with classical darkness, ritual presence, and the unknown.', hint:'適合：古堡、燭光、暗黑題材。'},
+    {label:'神聖史詩氛圍', zh:'主氛圍為神聖史詩，空間壯觀、光線莊嚴、情緒宏大。', en:'the main atmosphere is sacred and epic, with grand space, solemn lighting, and majestic emotion.', hint:'適合：神殿、史詩場景、奇幻概念圖。'},
+    {label:'恐怖詭譎氛圍', zh:'主氛圍為恐怖詭譎，帶有壓迫、異常與心理不安。', en:'the main atmosphere is eerie and horrific, carrying oppression, abnormality, and psychological unease.', hint:'適合：走廊、鏡中視角、驚悚劇照。'},
+    {label:'甜美可愛氛圍', zh:'主氛圍為甜美可愛，整體更貼近拍貼機、社群圖與年輕感。', en:'the main atmosphere is sweet and cute, suited to photo booth aesthetics, social visuals, and youthful energy.', hint:'適合：拍貼機、可愛合照、韓系社群圖。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入主氛圍描述。'}
+  ],
+  lighting: [
+    {label:'柔和自然窗光', zh:'光影採用柔和自然窗光，光線均勻溫柔，皮膚與材質表現舒服。', en:'lighting uses soft natural window light, even and gentle, flattering both skin and materials.', hint:'適合：韓系寫真、咖啡廳、室內人像。'},
+    {label:'黃昏逆光', zh:'光影採用黃昏逆光，主體邊緣有暖色輪廓光，畫面浪漫柔美。', en:'lighting uses golden hour backlight, giving the subject warm rim light and romantic softness.', hint:'適合：花園、書封、浪漫人像、情侶圖。'},
+    {label:'低調光影', zh:'光影採用低調光影，暗部比例高，明暗對比明顯，氣氛更壓抑戲劇化。', en:'lighting uses low-key contrast, with more shadow area and stronger drama.', hint:'適合：懸疑、哥德、黑色時尚、恐怖圖。'},
+    {label:'霓虹反射光', zh:'光影採用霓虹反射光，地面、牆面與皮膚反射彩色光線，電影感強。', en:'lighting uses neon reflections, casting colored light across surfaces and skin, enhancing cinematic atmosphere.', hint:'適合：都市夜景、港風、雨夜劇照。'},
+    {label:'月光與柔焦光暈', zh:'光影採用月光與柔焦光暈，整體偏冷，畫面夢幻而安靜。', en:'lighting uses moonlight and soft halo glow, giving the image a cool dreamy stillness.', hint:'適合：夜晚桌布、奇幻、夢幻場景。'},
+    {label:'體積光與丁達爾光', zh:'光影採用體積光與丁達爾光，光束穿透空氣，強化空間神聖感。', en:'lighting uses volumetric beams and god rays cutting through the air, reinforcing a sacred sense of space.', hint:'適合：神殿、森林、史詩場景。'},
+    {label:'直打閃光燈', zh:'光影採用直打閃光燈，畫面明亮、直接、有拍貼或CCD快照感。', en:'lighting uses direct flash, producing a bright direct look with a photo booth or CCD snapshot feel.', hint:'適合：拍貼機、Y2K快照、生活感自拍。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入光影描述。'}
+  ],
+  colorTone: [
+    {label:'奶油色調', zh:'色調為奶油色調，整體溫暖柔和，帶有乾淨治癒感。', en:'the color tone is creamy and warm, giving a clean healing feeling.', hint:'適合：韓系寫真、咖啡廳、溫柔風格。'},
+    {label:'冷藍低飽和色調', zh:'色調為冷藍低飽和，情緒偏冷，電影感較強。', en:'the color tone is cool blue and low saturation, colder in feeling and more cinematic.', hint:'適合：雨夜、都市、懸疑、孤獨感畫面。'},
+    {label:'粉金色調', zh:'色調為粉金色調，柔美、夢幻、浪漫。', en:'the color tone is pink and gold, soft, dreamy, and romantic.', hint:'適合：黃昏花園、情侶圖、浪漫海報。'},
+    {label:'黑金色調', zh:'色調為黑金色調，對比鮮明，氣場強烈且高級。', en:'the color tone is black and gold, creating strong contrast and a luxurious powerful presence.', hint:'適合：時尚海報、權力感人物、暗黑華麗。'},
+    {label:'黑紅低飽和色調', zh:'色調為黑紅低飽和，危險、詭譎、壓抑感強。', en:'the color tone is black and muted red, enhancing danger, eeriness, and oppression.', hint:'適合：恐怖、懸疑、哥德、驚悚。'},
+    {label:'白金色調', zh:'色調為白金色調，聖潔、高級、帶有神聖光感。', en:'the color tone is white and gold, feeling holy, refined, and radiant.', hint:'適合：神殿、史詩、奇幻角色。'},
+    {label:'復古膠片色調', zh:'色調為復古膠片色調，帶有懷舊質感與歲月感。', en:'the color tone is vintage film-like, with nostalgic texture and a sense of time.', hint:'適合：復古快照、文藝圖、旅行照片。'},
+    {label:'螢光紫與螢光綠漸層色調', zh:'色調為螢光紫與螢光綠漸層，帶有恐怖搖滾與電子感。', en:'the color tone is a neon purple and neon green gradient, with horror rock and electronic energy.', hint:'適合：搖滾海報、賽博風、夜店或舞台感畫面。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入色調描述。'}
+  ],
+  style: [
+    {label:'寫實攝影風格', zh:'畫風為寫實攝影風格，接近真實鏡頭拍攝效果。', en:'the style is realistic photography, close to a real camera look.', hint:'適合：人像、劇照、商品、寫真。'},
+    {label:'韓系寫真風格', zh:'畫風為韓系寫真風格，乾淨柔和、修飾感細膩。', en:'the style is Korean portrait photography, clean soft visuals with refined retouching.', hint:'適合：社群貼文、咖啡廳、甜美人像。'},
+    {label:'電影劇照風格', zh:'畫風為電影劇照風格，重視敘事、光影與情緒。', en:'the style is movie still, prioritizing narrative, lighting, and emotion.', hint:'適合：故事感畫面、劇情圖、懸疑與都市圖。'},
+    {label:'時尚雜誌大片風格', zh:'畫風為時尚雜誌大片風格，構圖俐落、服裝與氣場並重。', en:'the style is fashion editorial, with sharp composition and strong emphasis on styling and presence.', hint:'適合：海報、封面、時尚人像。'},
+    {label:'奇幻概念藝術風格', zh:'畫風為奇幻概念藝術風格，重視世界觀、場景與史詩感。', en:'the style is fantasy concept art, emphasizing worldbuilding, environment, and epic scale.', hint:'適合：神殿、雲海、魔法森林、史詩圖。'},
+    {label:'日系動漫插畫風格', zh:'畫風為日系動漫插畫風格，線條乾淨，色彩細膩。', en:'the style is Japanese anime illustration, with clean linework and delicate color handling.', hint:'適合：二次元角色、插畫海報、可愛或奇幻圖。'},
+    {label:'古典油畫風格', zh:'畫風為古典油畫風格，筆觸與光影更有藝術感。', en:'the style is classical oil painting, with painterly brushwork and artistic lighting.', hint:'適合：古堡、哥德、史詩角色、古典主題。'},
+    {label:'恐怖搖滾海報風格', zh:'畫風為恐怖搖滾海報風格，張力強烈，色彩大膽，視覺衝擊感明確。', en:'the style is horror rock poster art, highly energetic, bold in color, and visually striking.', hint:'適合：搖滾主題、暗黑舞台、霓虹海報。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入畫風描述。'}
+  ],
+  material: [
+    {label:'棉質布料，柔軟自然', zh:'材質為棉質布料，柔軟自然，帶有生活感與舒適感。', en:'the material is cotton fabric, soft and natural, with a comfortable everyday feeling.', hint:'適合：日常穿搭、居家、咖啡廳寫真。'},
+    {label:'針織材質，柔軟溫暖', zh:'材質為針織材質，柔軟溫暖，紋理明顯。', en:'the material is knit, soft and warm with visible texture.', hint:'適合：韓系寫真、秋冬穿搭、咖啡廳。'},
+    {label:'細緻蕾絲材質', zh:'材質為細緻蕾絲，帶有柔美與精緻感。', en:'the material is delicate lace, giving softness and refinement.', hint:'適合：浪漫、婚紗、夢幻、古典風格。'},
+    {label:'輕盈薄紗材質', zh:'材質為輕盈薄紗，透氣輕柔，飄逸感強。', en:'the material is lightweight tulle, airy and soft with strong floating movement.', hint:'適合：夢幻、史詩、花園、舞台。'},
+    {label:'霧面皮革材質', zh:'材質為霧面皮革，帶有俐落、冷感與張力。', en:'the material is matte leather, adding sharpness, coolness, and tension.', hint:'適合：街拍、搖滾、暗黑、冷感人物。'},
+    {label:'絲絨材質，低調光澤', zh:'材質為絲絨，表面低調光澤，高級感強。', en:'the material is velvet with subtle sheen and a luxurious feel.', hint:'適合：哥德、古堡、暗黑華麗、正式服裝。'},
+    {label:'銀色金屬材質', zh:'材質為銀色金屬，反光清楚，科技感或冷感更明顯。', en:'the material is silver metal, reflective and more technological or cold in feeling.', hint:'適合：賽博風、舞台、機能服、配件。'},
+    {label:'玻璃與霓虹反射材質', zh:'材質帶有玻璃與霓虹反射，畫面更現代也更具都市感。', en:'the material includes glass and neon reflections, adding modernity and urban energy.', hint:'適合：夜景、賽博風、都市劇照。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入材質描述。'}
+  ],
+  quality: [
+    {label:'高品質，高細節，清晰對焦', zh:'品質詞為高品質、高細節、清晰對焦，畫面完成度高且主體清楚。', en:'quality words emphasize high quality, high detail, and sharp focus, resulting in a polished clear image.', hint:'適合：通用穩定用法，幾乎所有圖片。'},
+    {label:'寫實攝影質感，真實皮膚質感，細膩光影', zh:'品質詞為寫實攝影質感、真實皮膚質感、細膩光影，偏向真實人像表現。', en:'quality words emphasize realistic photography, natural skin texture, and delicate lighting for realistic portraits.', hint:'適合：寫真人像、韓系風格、商業攝影。'},
+    {label:'電影級質感，敘事性構圖，電影調色', zh:'品質詞為電影級質感、敘事性構圖、電影調色，整體更像劇照。', en:'quality words emphasize cinematic quality, narrative composition, and film-like color grading.', hint:'適合：電影劇照、懸疑圖、情緒海報。'},
+    {label:'商業級完成度，乾淨精緻，主體清楚', zh:'品質詞為商業級完成度、乾淨精緻、主體清楚，畫面偏向廣告與宣傳視覺。', en:'quality words emphasize commercial polish, clean refinement, and clear subject presentation.', hint:'適合：商品圖、社群圖、海報、封面。'},
+    {label:'高完成度動漫插畫，乾淨線條，細膩上色', zh:'品質詞為高完成度動漫插畫、乾淨線條、細膩上色，更適合二次元畫面。', en:'quality words emphasize a high-finish anime illustration, clean lineart, and delicate coloring.', hint:'適合：動漫插畫、角色圖、二次元海報。'},
+    {label:'專業概念藝術質感，世界觀細節豐富', zh:'品質詞為專業概念藝術質感、世界觀細節豐富，適合大場景與概念圖。', en:'quality words emphasize professional concept art and rich worldbuilding details.', hint:'適合：奇幻場景、神殿、史詩圖。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入品質詞描述。'}
+  ],
+  ratio: [
+    {label:'1:1 方形比例', zh:'畫面比例為1:1方形比例，構圖穩定，適合頭像、專輯封面與方形社群圖。', en:'the aspect ratio is 1:1 square, stable and ideal for profile images, album covers, and square social posts.', hint:'適合：頭像、方圖、專輯封面。'},
+    {label:'4:5 直式社群貼文比例', zh:'畫面比例為4:5直式社群貼文比例，人物可佔畫面較大，適合IG與小紅書貼文。', en:'the aspect ratio is 4:5 vertical social post, allowing a large subject, suitable for Instagram and Xiaohongshu posts.', hint:'適合：IG貼文、小紅書、穿搭照。'},
+    {label:'2:3 海報比例', zh:'畫面比例為2:3直式海報比例，適合海報、書封與主視覺設計，可保留文字排版空間。', en:'the aspect ratio is 2:3 vertical poster format, suitable for posters, book covers, and key visuals with optional typography space.', hint:'適合：電影海報、書封、角色海報。'},
+    {label:'9:16 手機桌布比例', zh:'畫面比例為9:16直式手機桌布比例，人物通常位於下半部，上方保留乾淨留白，無文字。', en:'the aspect ratio is 9:16 vertical phone wallpaper, with the subject usually in the lower half and clean top negative space, no text.', hint:'適合：手機桌布、限時動態、直式海報。'},
+    {label:'16:9 電影比例', zh:'畫面比例為16:9橫式電影比例，寬銀幕構圖明顯，適合劇照與橫向桌布。', en:'the aspect ratio is 16:9 horizontal cinematic format, strongly widescreen and suitable for movie stills and horizontal wallpapers.', hint:'適合：電影劇照、YouTube縮圖、橫式桌布。'},
+    {label:'21:9 超寬銀幕比例', zh:'畫面比例為21:9超寬銀幕比例，橫向空間延展強，適合史詩場景與對峙畫面。', en:'the aspect ratio is 21:9 ultra widescreen, offering extended horizontal space for epic scenes and standoffs.', hint:'適合：史詩場景、戰場、神殿、大片主視覺。'},
+    {label:'角色設定圖比例', zh:'畫面比例為角色設定圖比例，重點在全身完整入鏡、不裁切手腳與鞋子。', en:'the aspect ratio is for a character design sheet, prioritizing full-body visibility without cropping hands, feet, or shoes.', hint:'適合：角色卡、立繪、人設展示。'},
+    {label:'自訂', custom:true, hint:'選擇自訂後，可自行輸入畫面比例與用途描述。'}
+  ]
+};
+
+const negativeOptions = [
+  {label:'通用安全版', text:'low quality, worst quality, low resolution, blurry, jpeg artifacts, bad anatomy, bad hands, extra fingers, missing fingers, deformed fingers, distorted face, asymmetrical eyes, messy background, watermark, signature, text, logo'},
+  {label:'寫實人像版', text:'low quality, worst quality, blurry, out of focus, blurry eyes, blurry face, bad face, distorted face, asymmetrical eyes, cross eyes, plastic skin, waxy skin, overly smooth skin, bad anatomy, bad hands, extra fingers, missing fingers, messy background, watermark, text, logo'},
+  {label:'全身角色設定圖版', text:'low quality, worst quality, blurry, bad anatomy, bad proportions, deformed body, extra limbs, missing limbs, bad hands, extra fingers, missing fingers, cropped head, cropped body, cut off feet, cut off hands, incomplete body, out of frame, messy outfit, watermark, text, logo'},
+  {label:'雙人互動版', text:'low quality, worst quality, blurry, bad anatomy, bad hands, extra fingers, missing fingers, extra arms, extra legs, fused bodies, merged faces, duplicated face, awkward interaction, wrong hand placement, distorted limbs, messy background, watermark, text, logo'},
+  {label:'手持道具版', text:'low quality, worst quality, blurry, bad hands, extra fingers, missing fingers, fused fingers, object fused with hand, bad grip, impossible hand pose, distorted props, prop covering face, watermark, text, logo'},
+  {label:'手機桌布版', text:'low quality, worst quality, blurry, bad composition, cropped body, subject too high, no top negative space, cluttered top area, messy background, text, logo, watermark'},
+  {label:'電影海報版', text:'low quality, worst quality, blurry, bad composition, no title space, random typography, unreadable text, text, logo, watermark, distorted face, bad anatomy, bad hands, messy background'},
+  {label:'建築場景版', text:'low quality, worst quality, blurry, bad perspective, distorted architecture, warped columns, impossible geometry, crooked walls, tilted floor, distorted furniture, inconsistent scene, watermark, text, logo'},
+  {label:'雨夜電影版', text:'low quality, worst quality, blurry, out of focus, blurry face, blurry eyes, fake rain, unrealistic rain, messy rain streaks, dry ground during rain, bad water reflection, muddy colors, overexposed neon, messy background, watermark, text, logo'},
+  {label:'動漫插畫版', text:'low quality, worst quality, blurry, messy lineart, bad coloring, bad face, asymmetrical eyes, bad hands, extra fingers, missing fingers, bad anatomy, messy background, watermark, signature, text, logo'}
+];
+
+const state = { currentTab:'zh', outputs:{zh:'', en:'', bi:'', neg:''}, people:[] };
+const $ = (id)=>document.getElementById(id);
+
+function createOptions(select, items){
+  select.innerHTML='';
+  items.forEach((item,i)=>{
+    const opt=document.createElement('option'); opt.value=i; opt.textContent=item.label; select.appendChild(opt);
+  });
+}
+
+function buildSelector(containerId, key, label){
+  const wrap = $(containerId);
+  wrap.className='field';
+  wrap.innerHTML = `
+    <label for="${key}Select">${label}</label>
+    <select id="${key}Select"></select>
+    <div id="${key}Helper" class="helper"></div>
+    <div id="${key}CustomWrap" class="custom-wrap"><textarea id="${key}Custom" placeholder="請輸入自訂${label}內容"></textarea></div>
+  `;
+  createOptions($(key+'Select'), optionSets[key]);
+  $(key+'Select').addEventListener('change', ()=>{ updateCustomVisibility(key); updateDraft(); });
+  $(key+'Custom').addEventListener('input', updateDraft);
+  updateCustomVisibility(key);
+}
+
+function updateCustomVisibility(key){
+  const items = optionSets[key];
+  const item = items[Number($(key+'Select').value||0)];
+  const helper = $(key+'Helper');
+  const customWrap = $(key+'CustomWrap');
+  if(item.custom){
+    helper.innerHTML = `<strong>小提醒：</strong>${item.hint}`;
+    customWrap.classList.add('show');
+  } else {
+    helper.innerHTML = `<strong>小提醒：</strong>${item.hint}`;
+    customWrap.classList.remove('show');
+  }
+}
+
+function setupTemplateAndFormula(){
+  createOptions($('templateSelect'), templates);
+  createOptions($('formulaSelect'), formulas);
+  $('templateSelect').addEventListener('change', ()=>{ updateTemplateVisibility(); updateDraft(); });
+  $('formulaSelect').addEventListener('change', ()=>{ updateFormulaVisibility(); updateDraft(); });
+  $('templateCustom').addEventListener('input', updateDraft);
+  $('formulaCustom').addEventListener('input', updateDraft);
+  updateTemplateVisibility(); updateFormulaVisibility();
+}
+
+function updateTemplateVisibility(){
+  const item = templates[Number($('templateSelect').value||0)];
+  $('templateHelper').innerHTML = `<strong>小提醒：</strong>${item.hint}`;
+  $('templateCustomWrap').classList.toggle('show', !!item.custom);
+}
+function updateFormulaVisibility(){
+  const item = formulas[Number($('formulaSelect').value||0)];
+  $('formulaHelper').innerHTML = `<strong>小提醒：</strong>${item.hint}`;
+  $('formulaCustomWrap').classList.toggle('show', !!item.custom);
+}
+
+function populateSubjectTypes(){
+  const select = $('subjectType');
+  select.innerHTML='';
+  subjectTypes.forEach((s,i)=>{ const opt=document.createElement('option'); opt.value=i; opt.textContent=s.label; select.appendChild(opt); });
+  select.addEventListener('change', renderPeopleForms);
+}
+
+function personTemplate(idx, role){
+  return `
+    <div class="group-card person-card" data-idx="${idx}">
+      <div class="person-header">
+        <div class="person-title">${role}</div>
+        <button type="button" class="ghost tiny-btn remove-person ${role.includes('人物') ? '' : 'hidden'}">刪除</button>
+      </div>
+      <div class="sub-title">【外貌】</div>
+      <div class="grid three">
+        <div class="field"><label>年齡感</label><input data-k="ageFeel" placeholder="例：20多歲、成熟、青澀" /></div>
+        <div class="field"><label>髮色</label><input data-k="hairColor" placeholder="例：黑色、銀白色" /></div>
+        <div class="field"><label>髮型</label><input data-k="hairStyle" placeholder="例：長髮、短髮、微捲" /></div>
+        <div class="field"><label>眼睛</label><input data-k="eyeColor" placeholder="例：棕色、灰色、金色" /></div>
+        <div class="field"><label>眼型</label><input data-k="eyeShape" placeholder="例：杏眼、貓眼、圓眼" /></div>
+        <div class="field"><label>膚色</label><input data-k="skinTone" placeholder="例：白皙、小麥色、冷白肌" /></div>
+        <div class="field"><label>身形</label><input data-k="bodyType" placeholder="例：高挑、纖細、結實" /></div>
+        <div class="field"><label>氣質</label><input data-k="temperament" placeholder="例：溫柔、冷淡、搖滾、神秘" /></div>
+      </div>
+      <div class="sub-title">【服裝】</div>
+      <div class="grid three">
+        <div class="field"><label>服裝類型</label><input data-k="outfitType" placeholder="例：西裝、長裙、機能服" /></div>
+        <div class="field"><label>風格</label><input data-k="outfitStyle" placeholder="例：韓系、哥德、街頭、正式" /></div>
+        <div class="field"><label>顏色</label><input data-k="outfitColor" placeholder="例：黑金、奶白、粉藍" /></div>
+        <div class="field"><label>材質</label><input data-k="outfitMaterial" placeholder="例：蕾絲、針織、皮革" /></div>
+        <div class="field"><label>配件</label><input data-k="accessories" placeholder="例：耳環、項鍊、髮飾、鏈條" /></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderPeopleForms(){
+  const s = subjectTypes[Number($('subjectType').value||0)];
+  const container = $('peopleContainer');
+  container.innerHTML='';
+  let roles = [...s.roles];
+  if(s.multi){
+    $('multiTools').classList.remove('hidden');
+    if(state.people.length < s.count) state.people = Array.from({length:s.count}, (_,i)=>state.people[i]||{});
+    roles = state.people.map((_,i)=>`人物${i+1}`);
+  } else {
+    $('multiTools').classList.add('hidden');
+    state.people = Array.from({length:s.count}, (_,i)=>state.people[i]||{});
+  }
+  roles.forEach((role,i)=>{
+    container.insertAdjacentHTML('beforeend', personTemplate(i, role));
+  });
+  bindPersonInputs();
+  updateRemoveButtons();
+  updateDraft();
+}
+
+function bindPersonInputs(){
+  document.querySelectorAll('.person-card').forEach(card=>{
+    const idx = Number(card.dataset.idx);
+    card.querySelectorAll('input[data-k]').forEach(input=>{
+      const key = input.dataset.k;
+      input.value = (state.people[idx] && state.people[idx][key]) || '';
+      input.addEventListener('input', ()=>{
+        if(!state.people[idx]) state.people[idx] = {};
+        state.people[idx][key] = input.value;
+        updateDraft();
+      });
+    });
+    const removeBtn = card.querySelector('.remove-person');
+    if(removeBtn){
+      removeBtn.addEventListener('click', ()=>{
+        state.people.splice(idx,1);
+        renderPeopleForms();
+      });
+    }
+  });
+}
+
+function updateRemoveButtons(){
+  const s = subjectTypes[Number($('subjectType').value||0)];
+  document.querySelectorAll('.person-card').forEach((card, i)=>{
+    const btn = card.querySelector('.remove-person');
+    if(!btn) return;
+    btn.classList.toggle('hidden', !(s.multi && state.people.length > 1));
+  });
+}
+
+function addPerson(){
+  state.people.push({});
+  renderPeopleForms();
+}
+
+function setupNegativeOptions(){
+  const box = $('negativeList');
+  box.innerHTML='';
+  negativeOptions.forEach((item, i)=>{
+    const label = document.createElement('label');
+    label.className='check';
+    label.innerHTML = `<input type="checkbox" value="${i}" /> <span>${item.label}</span>`;
+    label.querySelector('input').addEventListener('change', updateDraft);
+    box.appendChild(label);
+  });
+}
+
+function getSelectedNegativeTexts(){
+  return Array.from(document.querySelectorAll('#negativeList input:checked')).map(cb=>negativeOptions[Number(cb.value)].text);
+}
+function getSelectedNegativeLabels(){
+  return Array.from(document.querySelectorAll('#negativeList input:checked')).map(cb=>negativeOptions[Number(cb.value)].label);
+}
+
+function getTemplateData(){
+  const item = templates[Number($('templateSelect').value||0)];
+  if(item.custom){
+    const t = $('templateCustom').value.trim();
+    return {zh:t, en:t, hint:item.hint, label:item.label};
+  }
+  return item;
+}
+function getFormulaData(){
+  const item = formulas[Number($('formulaSelect').value||0)];
+  if(item.custom){
+    const t = $('formulaCustom').value.trim();
+    return {zh:t, en:t, hint:item.hint, label:item.label};
+  }
+  return item;
+}
+
+function getOptionData(key){
+  const item = optionSets[key][Number($(key+'Select').value||0)];
+  if(item.custom){
+    const t = $(key+'Custom').value.trim();
+    return {zh:t, en:t, hint:item.hint, label:item.label, custom:true};
+  }
+  return item;
+}
+
+function personRoleText(){
+  return subjectTypes[Number($('subjectType').value||0)].label;
+}
+
+function buildPersonDraftZh(){
+  return state.people.map((p,idx)=>{
+    const role = document.querySelectorAll('.person-title')[idx]?.textContent || `人物${idx+1}`;
+    const appearance = [
+      p.ageFeel && `年齡感${p.ageFeel}`,
+      p.hairColor && `髮色${p.hairColor}`,
+      p.hairStyle && `髮型${p.hairStyle}`,
+      p.eyeColor && `眼睛${p.eyeColor}`,
+      p.eyeShape && `眼型${p.eyeShape}`,
+      p.skinTone && `膚色${p.skinTone}`,
+      p.bodyType && `身形${p.bodyType}`,
+      p.temperament && `氣質${p.temperament}`
+    ].filter(Boolean).join('，');
+    const outfit = [
+      p.outfitType && `服裝類型${p.outfitType}`,
+      p.outfitStyle && `風格${p.outfitStyle}`,
+      p.outfitColor && `顏色${p.outfitColor}`,
+      p.outfitMaterial && `材質${p.outfitMaterial}`,
+      p.accessories && `配件${p.accessories}`
+    ].filter(Boolean).join('，');
+    return `${role}：${appearance || '外貌待補充'}${outfit ? `；${outfit}` : ''}。`;
+  }).join('\n');
+}
+
+function buildPersonPromptZh(){
+  const subjectLabel = personRoleText();
+  const personLines = state.people.map((p, idx)=>{
+    const appearance = [p.ageFeel, p.hairColor, p.hairStyle, p.eyeColor, p.eyeShape, p.skinTone, p.bodyType, p.temperament].filter(Boolean).join('，');
+    const outfit = [p.outfitType, p.outfitStyle, p.outfitColor, p.outfitMaterial, p.accessories].filter(Boolean).join('，');
+    return `人物${idx+1}${appearance ? `，${appearance}` : ''}${outfit ? `，穿著${outfit}` : ''}`;
+  }).join('；');
+  return `${subjectLabel}，${personLines}`;
+}
+
+function buildDraft(){
+  const tpl = getTemplateData();
+  const formula = getFormulaData();
+  const pose = getOptionData('pose');
+  const expression = getOptionData('expression');
+  const gaze = getOptionData('gaze');
+  const scene = getOptionData('scene');
+  const fg = getOptionData('foreground');
+  const bg = getOptionData('background');
+  const time = getOptionData('time');
+  const weather = getOptionData('weather');
+  const composition = getOptionData('composition');
+  const shot = getOptionData('shot');
+  const lens = getOptionData('lens');
+  const angle = getOptionData('angle');
+  const motion = getOptionData('motion');
+  const prop = getOptionData('prop');
+  const atmosphere = getOptionData('atmosphere');
+  const lighting = getOptionData('lighting');
+  const colorTone = getOptionData('colorTone');
+  const style = getOptionData('style');
+  const material = getOptionData('material');
+  const quality = getOptionData('quality');
+  const ratio = getOptionData('ratio');
+  const detailWords = $('detailWords').value.trim();
+  const negLabels = getSelectedNegativeLabels();
+
+  const parts = [
+    '【不同用途的完整模板】', tpl.zh || '未填寫',
+    '',
+    '【提示詞組合公式】', formula.zh || '未填寫',
+    '',
+    '【第一部分：人物設計】',
+    `主體類型：${personRoleText()}`,
+    '人物設定：',
+    buildPersonDraftZh() || '尚未填寫人物設定。',
+    `姿勢：${pose.zh || '未填寫'}`,
+    `表情：${expression.zh || '未填寫'}`,
+    `眼神：${gaze.zh || '未填寫'}`,
+    '',
+    '【第二部分：場景設計】',
+    `主場景：${scene.zh || '未填寫'}`,
+    `前景：${fg.zh || '未填寫'}`,
+    `後景：${bg.zh || '未填寫'}`,
+    '',
+    '【第三部分：時空設計】',
+    `時間：${time.zh || '未填寫'}`,
+    `天氣：${weather.zh || '未填寫'}`,
+    '',
+    '【第四部分：構圖設計】',
+    `主構圖：${composition.zh || '未填寫'}`,
+    `景別：${shot.zh || '未填寫'}`,
+    `鏡頭：${lens.zh || '未填寫'}`,
+    `視角：${angle.zh || '未填寫'}`,
+    `動態感：${motion.zh || '未填寫'}`,
+    `道具：${prop.zh || '未填寫'}`,
+    '',
+    '【第五部分：氛圍設計】',
+    `主氛圍：${atmosphere.zh || '未填寫'}`,
+    `光影：${lighting.zh || '未填寫'}`,
+    `色調：${colorTone.zh || '未填寫'}`,
+    '',
+    '【第六部分：畫面設計】',
+    `畫風：${style.zh || '未填寫'}`,
+    `材質：${material.zh || '未填寫'}`,
+    '',
+    '【第七部分：整體設計】',
+    `品質詞：${quality.zh || '未填寫'}`,
+    `畫面比例：${ratio.zh || '未填寫'}`,
+    `細節詞：${detailWords || '未填寫'}`,
+    `負面提示詞分類：${negLabels.length ? negLabels.join('、') : '未勾選'}`
+  ];
+  return parts.join('\n');
+}
+
+function updateDraft(){
+  $('draftArea').value = buildDraft();
+}
+
+function buildEnglishOutput(){
+  const tpl = getTemplateData();
+  const formula = getFormulaData();
+  const pose = getOptionData('pose');
+  const expression = getOptionData('expression');
+  const gaze = getOptionData('gaze');
+  const scene = getOptionData('scene');
+  const fg = getOptionData('foreground');
+  const bg = getOptionData('background');
+  const time = getOptionData('time');
+  const weather = getOptionData('weather');
+  const composition = getOptionData('composition');
+  const shot = getOptionData('shot');
+  const lens = getOptionData('lens');
+  const angle = getOptionData('angle');
+  const motion = getOptionData('motion');
+  const prop = getOptionData('prop');
+  const atmosphere = getOptionData('atmosphere');
+  const lighting = getOptionData('lighting');
+  const colorTone = getOptionData('colorTone');
+  const style = getOptionData('style');
+  const material = getOptionData('material');
+  const quality = getOptionData('quality');
+  const ratio = getOptionData('ratio');
+  const detailWords = $('detailWords').value.trim();
+
+  const people = state.people.map((p, idx)=>{
+    const appearance = [p.ageFeel, p.hairColor && p.hairColor+' hair', p.hairStyle, p.eyeColor && p.eyeColor+' eyes', p.eyeShape, p.skinTone, p.bodyType, p.temperament].filter(Boolean).join(', ');
+    const outfit = [p.outfitType, p.outfitStyle, p.outfitColor, p.outfitMaterial, p.accessories].filter(Boolean).join(', ');
+    return `Person ${idx+1}: ${appearance || 'appearance details pending'}${outfit ? `; outfit: ${outfit}` : ''}.`;
+  }).join('\n');
+
+  return [
+    `Subject type: ${personRoleText()}`,
+    people,
+    `Pose: ${pose.en || ''}`,
+    `Expression: ${expression.en || ''}`,
+    `Gaze: ${gaze.en || ''}`,
+    `Main scene: ${scene.en || ''}`,
+    `Foreground: ${fg.en || ''}`,
+    `Background: ${bg.en || ''}`,
+    `Time: ${time.en || ''}`,
+    `Weather: ${weather.en || ''}`,
+    `Composition: ${composition.en || ''}`,
+    `Shot: ${shot.en || ''}`,
+    `Lens: ${lens.en || ''}`,
+    `Angle: ${angle.en || ''}`,
+    `Motion: ${motion.en || ''}`,
+    `Prop: ${prop.en || ''}`,
+    `Atmosphere: ${atmosphere.en || ''}`,
+    `Lighting: ${lighting.en || ''}`,
+    `Color tone: ${colorTone.en || ''}`,
+    `Style: ${style.en || ''}`,
+    `Material: ${material.en || ''}`,
+    `Quality terms: ${quality.en || ''}`,
+    `Aspect ratio and use: ${ratio.en || ''}`,
+    detailWords ? `Detail words: ${detailWords}` : ''
+  ].filter(Boolean).join('\n');
+}
+
+function buildChineseOutput(){
+  const tpl = getTemplateData();
+  const formula = getFormulaData();
+  const pose = getOptionData('pose');
+  const expression = getOptionData('expression');
+  const gaze = getOptionData('gaze');
+  const scene = getOptionData('scene');
+  const fg = getOptionData('foreground');
+  const bg = getOptionData('background');
+  const time = getOptionData('time');
+  const weather = getOptionData('weather');
+  const composition = getOptionData('composition');
+  const shot = getOptionData('shot');
+  const lens = getOptionData('lens');
+  const angle = getOptionData('angle');
+  const motion = getOptionData('motion');
+  const prop = getOptionData('prop');
+  const atmosphere = getOptionData('atmosphere');
+  const lighting = getOptionData('lighting');
+  const colorTone = getOptionData('colorTone');
+  const style = getOptionData('style');
+  const material = getOptionData('material');
+  const quality = getOptionData('quality');
+  const ratio = getOptionData('ratio');
+  const detailWords = $('detailWords').value.trim();
+
+  const core = [
+    buildPersonPromptZh(),
+    pose.zh,
+    expression.zh,
+    gaze.zh,
+    scene.zh,
+    fg.zh,
+    bg.zh,
+    time.zh,
+    weather.zh,
+    composition.zh,
+    shot.zh,
+    lens.zh,
+    angle.zh,
+    motion.zh,
+    prop.zh,
+    atmosphere.zh,
+    lighting.zh,
+    colorTone.zh,
+    style.zh,
+    material.zh,
+    quality.zh,
+    ratio.zh,
+    detailWords
+  ].filter(Boolean).join('，\n');
+
+  return core.replace(/\n\n\n+/g,'\n\n');
+}
+
+function generateOutputs(){
+  const zh = buildChineseOutput();
+  const en = buildEnglishOutput();
+  const neg = getSelectedNegativeTexts().join(', ');
+  const bi = `【中文提示詞】\n${zh}\n\n【English Prompt】\n${en}${neg ? `\n\n【Negative Prompt】\n${neg}` : ''}`;
+  state.outputs = {zh, en, bi, neg};
+  renderOutput();
+}
+
+function renderOutput(){
+  const text = state.outputs[state.currentTab] || '';
+  $('outputArea').value = text;
+  $('outputCounter').textContent = `${text.length} 字`;
+}
+
+function randomFrom(arr){ return Math.floor(Math.random()*arr.length); }
+
+function randomize(){
+  $('templateSelect').value = randomFrom(templates.filter(x=>!x.custom));
+  $('formulaSelect').value = randomFrom(formulas.filter(x=>!x.custom));
+  updateTemplateVisibility(); updateFormulaVisibility();
+  $('subjectType').value = randomFrom(subjectTypes);
+  state.people = [];
+  renderPeopleForms();
+  state.people.forEach((p,idx)=>{
+    p.ageFeel = ['年輕','20多歲','成熟'][randomFrom([1,2,3])];
+    p.hairColor = ['黑色','棕色','銀白色','金色','粉色'][randomFrom([1,2,3,4,5])];
+    p.hairStyle = ['長髮','短髮','微捲髮','高馬尾'][randomFrom([1,2,3,4])];
+    p.eyeColor = ['棕色','灰色','金色','藍色'][randomFrom([1,2,3,4])];
+    p.eyeShape = ['杏眼','貓眼','圓眼'][randomFrom([1,2,3])];
+    p.skinTone = ['白皙','冷白肌','小麥色'][randomFrom([1,2,3])];
+    p.bodyType = ['高挑','纖細','結實'][randomFrom([1,2,3])];
+    p.temperament = ['溫柔','冷淡','神秘','搖滾'][randomFrom([1,2,3,4])];
+    p.outfitType = ['長裙','西裝','針織上衣','皮革外套'][randomFrom([1,2,3,4])];
+    p.outfitStyle = ['韓系','正式','哥德','街頭'][randomFrom([1,2,3,4])];
+    p.outfitColor = ['奶白','黑金','粉藍','黑色'][randomFrom([1,2,3,4])];
+    p.outfitMaterial = ['針織','蕾絲','皮革','絲絨'][randomFrom([1,2,3,4])];
+    p.accessories = ['耳環','項鍊','鏈條','髮飾'][randomFrom([1,2,3,4])];
+  });
+  renderPeopleForms();
+  Object.keys(optionSets).forEach(key=>{
+    const options = optionSets[key].map((x,i)=>({x,i})).filter(o=>!o.x.custom);
+    $(key+'Select').value = options[randomFrom(options)].i;
+    updateCustomVisibility(key);
+    $(key+'Custom').value='';
+  });
+  $('detailWords').value = '眼睛清楚，髮絲分明，服裝細節清楚，光影層次細膩';
+  document.querySelectorAll('#negativeList input').forEach(cb=>cb.checked = Math.random() > 0.65);
+  updateDraft();
+  state.outputs={zh:'',en:'',bi:'',neg:''};
+  renderOutput();
+}
+
+function resetAll(){
+  $('templateSelect').value=0; $('formulaSelect').value=0; $('templateCustom').value=''; $('formulaCustom').value='';
+  updateTemplateVisibility(); updateFormulaVisibility();
+  $('subjectType').value=0; state.people=[]; renderPeopleForms();
+  Object.keys(optionSets).forEach(key=>{ $(key+'Select').value=0; $(key+'Custom').value=''; updateCustomVisibility(key); });
+  $('detailWords').value='';
+  document.querySelectorAll('#negativeList input').forEach(cb=>cb.checked=false);
+  state.outputs={zh:'',en:'',bi:'',neg:''};
+  updateDraft(); renderOutput();
+}
+
+function showToast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1300); }
+
+function copyText(txt){ navigator.clipboard.writeText(txt).then(()=>showToast('已複製')); }
+
+function initTabs(){
+  document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active'); state.currentTab=btn.dataset.tab; renderOutput();
+  }));
+}
+
+
+function setSelectByLabel(key, labelPart){
+  if(key === 'templateSelect'){
+    const idx = templates.findIndex(item => !item.custom && item.label.includes(labelPart));
+    if(idx >= 0){ $('templateSelect').value = idx; updateTemplateVisibility(); }
+    return;
+  }
+  if(key === 'formulaSelect'){
+    const idx = formulas.findIndex(item => !item.custom && item.label.includes(labelPart));
+    if(idx >= 0){ $('formulaSelect').value = idx; updateFormulaVisibility(); }
+    return;
+  }
+  const select = $(key+'Select');
+  const items = optionSets[key];
+  const idx = items.findIndex(item => !item.custom && item.label.includes(labelPart));
+  if(idx >= 0){
+    select.value = idx;
+    updateCustomVisibility(key);
+  }
+}
+function setCustomOption(key, text){
+  const items = optionSets[key];
+  const idx = items.findIndex(item => item.custom);
+  if(idx >= 0){
+    $(key+'Select').value = idx;
+    updateCustomVisibility(key);
+    $(key+'Custom').value = text || '';
+  }
+}
+function keywordHas(text, words){
+  return words.some(w => text.includes(w.toLowerCase()));
+}
+function firstMatch(text, map){
+  for(const [value, words] of map){
+    if(keywordHas(text, words)) return value;
+  }
+  return '';
+}
+function applyKeywordToPeople(raw){
+  const text = raw.toLowerCase();
+  let subjectIdx = 0;
+  if(keywordHas(text, ['雙人','兩人','情侶','couple'])){
+    subjectIdx = keywordHas(text, ['兩位成年女人','兩個女人','雙女','女女']) ? 3 :
+                 keywordHas(text, ['兩位成年男人','兩個男人','雙男','男男']) ? 4 : 2;
+  } else if(keywordHas(text, ['男人','男性','男生','男'])) {
+    subjectIdx = 1;
+  } else if(keywordHas(text, ['多人','群像','團體'])) {
+    subjectIdx = 5;
+  }
+  $('subjectType').value = subjectIdx;
+  state.people = [];
+  renderPeopleForms();
+
+  const hairColor = firstMatch(text, [
+    ['銀白色', ['銀白','白髮','銀髮','white hair','silver']],
+    ['粉色', ['粉髮','粉色髮','pink hair']],
+    ['黑色', ['黑髮','黑色髮','black hair']],
+    ['金色', ['金髮','金色髮','blonde','gold hair']],
+    ['棕色', ['棕髮','咖啡色髮','brown hair']],
+    ['紫色', ['紫髮','紫色髮','purple hair']]
+  ]);
+  const hairStyle = firstMatch(text, [
+    ['短髮', ['短髮','short hair']],
+    ['長髮', ['長髮','long hair']],
+    ['微捲髮', ['微捲','捲髮','curly','wavy']],
+    ['高馬尾', ['高馬尾','馬尾','ponytail']],
+    ['單邊辮子', ['單邊辮','辮子','braid']]
+  ]);
+  const eyeColor = firstMatch(text, [
+    ['灰色', ['灰眼','灰色眼','gray eyes','grey eyes']],
+    ['金色', ['金眼','金色眼','gold eyes']],
+    ['紅色', ['紅眼','紅色眼','red eyes']],
+    ['藍色', ['藍眼','藍色眼','blue eyes']],
+    ['綠色', ['綠眼','綠色眼','green eyes']],
+    ['棕色', ['棕眼','棕色眼','brown eyes']]
+  ]);
+  const eyeShape = firstMatch(text, [
+    ['貓眼', ['貓眼','cat eyes']],
+    ['杏眼', ['杏眼','almond']],
+    ['圓眼', ['圓眼','round eyes']],
+    ['細長眼', ['細長眼','narrow eyes']]
+  ]);
+  const skinTone = firstMatch(text, [
+    ['白皙', ['白皙','白皮膚','冷白肌','fair skin']],
+    ['小麥色', ['小麥','古銅','tan']],
+    ['深棕膚色', ['深棕','深色皮膚','dark skin']]
+  ]);
+  const bodyType = firstMatch(text, [
+    ['高挑', ['高挑','tall']],
+    ['纖細', ['纖細','slim']],
+    ['結實', ['結實','muscular','fit']]
+  ]);
+  const temperament = firstMatch(text, [
+    ['冷淡', ['冷淡','冷感','疏離']],
+    ['溫柔', ['溫柔','柔和']],
+    ['神秘', ['神秘','mysterious']],
+    ['搖滾叛逆', ['搖滾','rock','叛逆']],
+    ['成熟', ['成熟','mature']]
+  ]);
+  const outfitType = firstMatch(text, [
+    ['西裝', ['西裝','suit']],
+    ['皮革外套', ['皮革','皮衣','leather']],
+    ['蕾絲長裙', ['蕾絲','長裙','lace dress']],
+    ['針織上衣', ['針織','knit']],
+    ['機能戰術服', ['機能','戰術','techwear']],
+    ['舞台服', ['舞台','演唱會','idol']]
+  ]);
+  const outfitStyle = firstMatch(text, [
+    ['韓系', ['韓系','korean']],
+    ['哥德', ['哥德','goth']],
+    ['恐怖搖滾', ['恐怖搖滾','搖滾','rock']],
+    ['街頭', ['街頭','street']],
+    ['正式', ['正式','西裝']]
+  ]);
+  const outfitColor = firstMatch(text, [
+    ['黑金', ['黑金']],
+    ['黑紅', ['黑紅']],
+    ['白金', ['白金']],
+    ['粉藍', ['粉藍']],
+    ['螢光紫與螢光綠', ['螢光紫','螢光綠','紫綠']],
+    ['奶白色', ['奶白','奶油']]
+  ]);
+  const outfitMaterial = firstMatch(text, [
+    ['皮革', ['皮革','leather']],
+    ['蕾絲', ['蕾絲','lace']],
+    ['絲絨', ['絲絨','velvet']],
+    ['針織', ['針織','knit']],
+    ['金屬', ['金屬','metal']],
+    ['PVC亮面材質', ['pvc','亮面']]
+  ]);
+  const accessories = firstMatch(text, [
+    ['鏈條配件', ['鏈條','chain']],
+    ['金屬耳環與項鍊', ['耳環','項鍊','飾品']],
+    ['髮飾', ['髮飾','頭飾']],
+    ['戒指', ['戒指','ring']]
+  ]);
+
+  state.people.forEach((p) => {
+    p.ageFeel = keywordHas(text, ['成熟','mature']) ? '成熟' : keywordHas(text, ['少女','年輕']) ? '年輕' : p.ageFeel || '';
+    p.hairColor = hairColor || p.hairColor || '';
+    p.hairStyle = hairStyle || p.hairStyle || '';
+    p.eyeColor = eyeColor || p.eyeColor || '';
+    p.eyeShape = eyeShape || p.eyeShape || '';
+    p.skinTone = skinTone || p.skinTone || '';
+    p.bodyType = bodyType || p.bodyType || '';
+    p.temperament = temperament || p.temperament || '';
+    p.outfitType = outfitType || p.outfitType || '';
+    p.outfitStyle = outfitStyle || p.outfitStyle || '';
+    p.outfitColor = outfitColor || p.outfitColor || '';
+    p.outfitMaterial = outfitMaterial || p.outfitMaterial || '';
+    p.accessories = accessories || p.accessories || '';
+  });
+  renderPeopleForms();
+}
+function autoClassifyKeywords(){
+  const raw = $('keywordInput').value.trim();
+  const text = raw.toLowerCase();
+  if(!raw){ showToast('請先輸入關鍵字'); return; }
+
+  applyKeywordToPeople(raw);
+
+  setSelectByLabel('pose','自然站姿');
+  setSelectByLabel('expression','淡淡微笑');
+  setSelectByLabel('gaze','柔和眼神');
+  setSelectByLabel('scene','溫暖咖啡廳窗邊');
+  setSelectByLabel('foreground','光斑前景');
+  setSelectByLabel('background','柔和散景後景');
+  setSelectByLabel('time','午後');
+  setSelectByLabel('weather','陰天天氣');
+  setSelectByLabel('composition','三分法構圖');
+  setSelectByLabel('shot','中近景');
+  setSelectByLabel('lens','85mm人像鏡頭');
+  setSelectByLabel('angle','平視視角');
+  setSelectByLabel('motion','髮絲被微風吹動');
+  setSelectByLabel('prop','無明顯道具');
+  setSelectByLabel('atmosphere','溫柔治癒氛圍');
+  setSelectByLabel('lighting','柔和自然窗光');
+  setSelectByLabel('colorTone','奶油色調');
+  setSelectByLabel('style','韓系寫真風格');
+  setSelectByLabel('material','針織材質');
+  setSelectByLabel('quality','高品質');
+  setSelectByLabel('ratio','4:5');
+
+  if(keywordHas(text, ['雨夜','雨','霓虹','都市','街道','港風'])){
+    setSelectByLabel('templateSelect','電影劇照');
+    setSelectByLabel('scene','雨夜城市街道');
+    setSelectByLabel('foreground','雨滴玻璃');
+    setSelectByLabel('background','霓虹街道');
+    setSelectByLabel('time','夜晚');
+    setSelectByLabel('weather','大雨');
+    setSelectByLabel('composition','三分法');
+    setSelectByLabel('shot','膝上景');
+    setSelectByLabel('lens','35mm');
+    setSelectByLabel('lighting','霓虹反射');
+    setSelectByLabel('colorTone','冷藍');
+    setSelectByLabel('atmosphere','憂鬱都市');
+    setSelectByLabel('style','電影劇照');
+    setSelectByLabel('motion','雨滴');
+    setSelectByLabel('ratio','16:9');
+  }
+  if(keywordHas(text, ['花園','黃昏','浪漫','夢幻','花瓣'])){
+    setSelectByLabel('templateSelect','IG');
+    setSelectByLabel('scene','浪漫黃昏花園');
+    setSelectByLabel('foreground','花瓣');
+    setSelectByLabel('background','花園與夕陽');
+    setSelectByLabel('time','黃昏');
+    setSelectByLabel('weather','晴朗');
+    setSelectByLabel('lighting','黃昏逆光');
+    setSelectByLabel('colorTone','粉金');
+    setSelectByLabel('atmosphere','浪漫夢幻');
+    setSelectByLabel('motion','花瓣');
+    setSelectByLabel('pose','回眸');
+  }
+  if(keywordHas(text, ['神殿','雲海','史詩','奇幻','魔法','神聖'])){
+    setSelectByLabel('templateSelect','奇幻概念');
+    setSelectByLabel('scene','巨大神殿');
+    setSelectByLabel('background','神殿石柱');
+    setSelectByLabel('time','日出');
+    setSelectByLabel('weather','霧天');
+    setSelectByLabel('composition','對稱');
+    setSelectByLabel('shot','大遠景');
+    setSelectByLabel('lens','14mm');
+    setSelectByLabel('lighting','體積光');
+    setSelectByLabel('colorTone','白金');
+    setSelectByLabel('atmosphere','神聖史詩');
+    setSelectByLabel('style','奇幻概念');
+    setSelectByLabel('ratio','21:9');
+  }
+  if(keywordHas(text, ['恐怖','詭譎','驚悚','走廊','地下室','鬼','陰森'])){
+    setSelectByLabel('templateSelect','恐怖');
+    setSelectByLabel('scene','空蕩昏暗走廊');
+    setSelectByLabel('background','空蕩走廊');
+    setSelectByLabel('foreground','欄杆或門框');
+    setSelectByLabel('time','深夜');
+    setSelectByLabel('weather','霧天');
+    setSelectByLabel('composition','框景');
+    setSelectByLabel('angle','荷蘭角');
+    setSelectByLabel('lighting','低調');
+    setSelectByLabel('colorTone','黑紅');
+    setSelectByLabel('atmosphere','恐怖詭譎');
+    setSelectByLabel('style','電影劇照');
+  }
+  if(keywordHas(text, ['拍貼','自拍','可愛','貼紙'])){
+    setSelectByLabel('templateSelect','拍貼');
+    setSelectByLabel('scene','粉色拍貼機');
+    setSelectByLabel('angle','自拍');
+    setSelectByLabel('lighting','直打閃光');
+    setSelectByLabel('atmosphere','甜美可愛');
+    setSelectByLabel('shot','近景');
+    setSelectByLabel('ratio','4:5');
+  }
+  if(keywordHas(text, ['搖滾','螢光紫','螢光綠','紫綠','rock'])){
+    setSelectByLabel('colorTone','螢光紫');
+    setSelectByLabel('style','恐怖搖滾');
+    setSelectByLabel('material','霧面皮革');
+    state.people.forEach(p => {
+      p.outfitColor = p.outfitColor || '螢光紫與螢光綠搭配黑色';
+      p.outfitStyle = p.outfitStyle || '恐怖搖滾';
+      p.accessories = p.accessories || '金屬鏈條與螢光飾品';
+    });
+    renderPeopleForms();
+  }
+  if(keywordHas(text, ['海報','poster','2:3'])){
+    setSelectByLabel('templateSelect','電影海報');
+    setSelectByLabel('ratio','2:3');
+  }
+  if(keywordHas(text, ['手機桌布','桌布','9:16'])){
+    setSelectByLabel('templateSelect','手機桌布');
+    setSelectByLabel('ratio','9:16');
+    setSelectByLabel('composition','留白');
+  }
+  if(keywordHas(text, ['角色設定','設定圖','立繪','全身'])){
+    setSelectByLabel('templateSelect','角色設定');
+    setSelectByLabel('ratio','角色設定');
+    setSelectByLabel('shot','全景');
+    setSelectByLabel('angle','正面');
+    setSelectByLabel('composition','中心');
+    setSelectByLabel('background','白色乾淨');
+  }
+
+  $('detailWords').value = raw + '，眼睛清楚，髮絲分明，服裝細節清楚，光影層次細膩';
+  updateDraft();
+  state.outputs={zh:'',en:'',bi:'',neg:''};
+  renderOutput();
+  showToast('已依照關鍵字分類完成');
+}
+function rgbToHex(r,g,b){
+  return '#' + [r,g,b].map(x=>Number(x).toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+function hslToRgb(h,s,l){
+  s/=100; l/=100;
+  const k=n=>(n+h/30)%12;
+  const a=s*Math.min(l,1-l);
+  const f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
+  return [Math.round(255*f(0)), Math.round(255*f(8)), Math.round(255*f(4))];
+}
+function syncRgbInputs(r,g,b,depth){
+  r=clamp(Math.round(r),0,255); g=clamp(Math.round(g),0,255); b=clamp(Math.round(b),0,255);
+  $('rgbR').value=$('rgbRNum').value=r;
+  $('rgbG').value=$('rgbGNum').value=g;
+  $('rgbB').value=$('rgbBNum').value=b;
+  if(depth!==undefined) $('rgbDepth').value=$('rgbDepthNum').value=depth;
+  updateColorReadout();
+}
+function getCurrentRgb(){
+  return { r:Number($('rgbR').value), g:Number($('rgbG').value), b:Number($('rgbB').value), depth:Number($('rgbDepth').value) };
+}
+function updateColorReadout(){
+  const {r,g,b,depth}=getCurrentRgb();
+  const factor = depth/100;
+  const rr=clamp(Math.round(r*factor),0,255), gg=clamp(Math.round(g*factor),0,255), bb=clamp(Math.round(b*factor),0,255);
+  const hex=rgbToHex(rr,gg,bb);
+  $('colorSwatch').style.background = hex;
+  $('colorReadout').textContent = `RGB(${rr}, ${gg}, ${bb})｜${hex}｜濃淡 ${depth}%`;
+}
+function setupColorGame(){
+  ['R','G','B','Depth'].forEach(ch=>{
+    const range=$('rgb'+ch), num=$('rgb'+ch+'Num');
+    range.addEventListener('input',()=>{ num.value=range.value; updateColorReadout(); });
+    num.addEventListener('input',()=>{ range.value=clamp(Number(num.value), Number(range.min), Number(range.max)); num.value=range.value; updateColorReadout(); });
+  });
+  $('colorWheel').addEventListener('click',(e)=>{
+    const rect = $('colorWheel').getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width/2;
+    const y = e.clientY - rect.top - rect.height/2;
+    const radius = Math.min(Math.sqrt(x*x+y*y)/(rect.width/2),1);
+    let hue = Math.atan2(y,x) * 180/Math.PI + 90;
+    if(hue<0) hue += 360;
+    const sat = Math.round(radius*100);
+    const [r,g,b] = hslToRgb(hue, sat, 50);
+    $('colorPointer').style.left = `${50 + (x/(rect.width/2))*50}%`;
+    $('colorPointer').style.top = `${50 + (y/(rect.height/2))*50}%`;
+    syncRgbInputs(r,g,b);
+  });
+  updateColorReadout();
+}
+function applyRgbColorToSettings(){
+  randomize();
+  const {r,g,b,depth}=getCurrentRgb();
+  const factor = depth/100;
+  const rr=clamp(Math.round(r*factor),0,255), gg=clamp(Math.round(g*factor),0,255), bb=clamp(Math.round(b*factor),0,255);
+  const hex = rgbToHex(rr,gg,bb);
+  const colorText = `RGB(${rr}, ${gg}, ${bb})／${hex}`;
+  setCustomOption('colorTone', `整體色調以${colorText}為主色，延伸出同色系深淺變化，畫面中的衣服、飾品、道具、物品與光影反射都呼應此色。`);
+  setCustomOption('lighting', `光影帶有${colorText}的同色系反射光，主體邊緣與背景散景皆有此色調呼應。`);
+  state.people.forEach(p=>{
+    p.outfitColor = `${colorText}主色搭配黑色或中性色`;
+    p.accessories = `${colorText}同色系飾品、金屬配件或發光配件`;
+  });
+  renderPeopleForms();
+  const currentDetails = $('detailWords').value.trim();
+  $('detailWords').value = `${currentDetails ? currentDetails + '，' : ''}所有顏色相關元素統一以${colorText}為主，衣服、飾品、道具、物品與背景光影皆呈現同色系濃淡層次`;
+  updateDraft();
+  state.outputs={zh:'',en:'',bi:'',neg:''};
+  renderOutput();
+  showToast('已套用 RGB 色調');
+}
+function setupSmartTools(){
+  $('classifyBtn').addEventListener('click', autoClassifyKeywords);
+  setupColorGame();
+  $('applyColorBtn').addEventListener('click', applyRgbColorToSettings);
+}
+
+
+// ===== v4 override: true keyword classification + palette lock =====
+state.paletteLock = null;
+
+function randomPickV4(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function randomPersonFieldsV4(){
+  return {
+    ageFeel: randomPickV4(['年輕','20多歲','成熟','氣質年輕']),
+    hairColor: randomPickV4(['黑色','棕色','銀白色','金色','粉色','深紫色']),
+    hairStyle: randomPickV4(['長髮','短髮','微捲髮','高馬尾','層次中長髮']),
+    eyeColor: randomPickV4(['棕色','灰色','金色','藍色','綠色']),
+    eyeShape: randomPickV4(['杏眼','貓眼','圓眼','細長眼']),
+    skinTone: randomPickV4(['白皙','冷白肌','小麥色','自然膚色']),
+    bodyType: randomPickV4(['高挑','纖細','修長','結實']),
+    temperament: randomPickV4(['溫柔','冷淡','神秘','搖滾叛逆','成熟']),
+    outfitType: randomPickV4(['西裝','皮革外套','蕾絲長裙','針織上衣','機能戰術服','舞台服']),
+    outfitStyle: randomPickV4(['韓系','哥德','恐怖搖滾','街頭','正式','時尚大片']),
+    outfitColor: randomPickV4(['黑金','黑紅','白金','粉藍','奶白色','深色系']),
+    outfitMaterial: randomPickV4(['皮革','蕾絲','絲絨','針織','金屬','薄紗']),
+    accessories: randomPickV4(['鏈條配件','金屬耳環與項鍊','髮飾','戒指','手套','發光配件'])
+  };
+}
+
+function fillBlankPersonFieldsWithRandom(){
+  state.people.forEach((p) => {
+    const rnd = randomPersonFieldsV4();
+    Object.keys(rnd).forEach(k => { if(!p[k]) p[k] = rnd[k]; });
+  });
+}
+
+function randomizeAllSelectsOnly(){
+  Object.keys(optionSets).forEach(key=>{
+    const options = optionSets[key].map((x,i)=>({x,i})).filter(o=>!o.x.custom);
+    if(options.length){
+      $(key+'Select').value = randomPickV4(options).i;
+      updateCustomVisibility(key);
+      $(key+'Custom').value='';
+    }
+  });
+}
+
+function setSelectByLabel(key, labelPart){
+  if(key === 'templateSelect'){
+    const idx = templates.findIndex(item => !item.custom && item.label.includes(labelPart));
+    if(idx >= 0){ $('templateSelect').value = idx; updateTemplateVisibility(); }
+    return;
+  }
+  if(key === 'formulaSelect'){
+    const idx = formulas.findIndex(item => !item.custom && item.label.includes(labelPart));
+    if(idx >= 0){ $('formulaSelect').value = idx; updateFormulaVisibility(); }
+    return;
+  }
+  const select = $(key+'Select');
+  const items = optionSets[key];
+  const idx = items.findIndex(item => !item.custom && item.label.includes(labelPart));
+  if(idx >= 0){
+    select.value = idx;
+    updateCustomVisibility(key);
+  }
+}
+
+function setCustomOption(key, text){
+  const items = optionSets[key];
+  const idx = items.findIndex(item => item.custom);
+  if(idx >= 0){
+    $(key+'Select').value = idx;
+    updateCustomVisibility(key);
+    $(key+'Custom').value = text || '';
+  }
+}
+
+function applyPaletteLock(updateMessage){
+  if(!state.paletteLock) return;
+  const colorText = state.paletteLock.colorText;
+  setCustomOption('colorTone', `整體色調以${colorText}為主色，延伸出同色系深淺變化，畫面中的衣服、飾品、道具、物品與光影反射都呼應此色。`);
+  setCustomOption('lighting', `光影帶有${colorText}的同色系反射光，主體邊緣、道具、飾品與背景散景皆有此色調呼應。`);
+  state.people.forEach(p=>{
+    p.outfitColor = `${colorText}主色搭配黑色或中性色`;
+    p.accessories = `${colorText}同色系飾品、金屬配件或發光配件`;
+  });
+  const colorDetail = `所有顏色相關元素統一以${colorText}為主，衣服、飾品、道具、物品與背景光影皆呈現同色系濃淡層次`;
+  if(!$('detailWords').value.includes(colorText)){
+    $('detailWords').value = `${$('detailWords').value.trim() ? $('detailWords').value.trim() + '，' : ''}${colorDetail}`;
+  }
+  renderPeopleForms();
+  if(updateMessage) showToast('已重新套用 RGB 色調');
+}
+
+function applyKeywordToPeople(raw){
+  const text = raw.toLowerCase();
+  let subjectIdx = 0;
+  if(keywordHas(text, ['雙人','兩人','情侶','couple'])){
+    subjectIdx = keywordHas(text, ['兩位成年女人','兩個女人','雙女','女女']) ? 3 :
+                 keywordHas(text, ['兩位成年男人','兩個男人','雙男','男男']) ? 4 : 2;
+  } else if(keywordHas(text, ['男人','男性','男生','男'])) {
+    subjectIdx = 1;
+  } else if(keywordHas(text, ['多人','群像','團體'])) {
+    subjectIdx = 5;
+  }
+  $('subjectType').value = subjectIdx;
+  state.people = [];
+  renderPeopleForms();
+
+  // 使用者沒提到的項目先隨機補滿，提到的關鍵字再覆蓋固定
+  state.people = state.people.map(() => randomPersonFieldsV4());
+
+  const hairColor = firstMatch(text, [
+    ['銀白色', ['銀白','白髮','銀髮','white hair','silver']],
+    ['粉色', ['粉髮','粉色髮','pink hair']],
+    ['黑色', ['黑髮','黑色髮','black hair']],
+    ['金色', ['金髮','金色髮','blonde','gold hair']],
+    ['棕色', ['棕髮','咖啡色髮','brown hair']],
+    ['紫色', ['紫髮','紫色髮','purple hair']]
+  ]);
+  const hairStyle = firstMatch(text, [
+    ['短髮', ['短髮','short hair']],
+    ['長髮', ['長髮','long hair']],
+    ['微捲髮', ['微捲','捲髮','curly','wavy']],
+    ['高馬尾', ['高馬尾','馬尾','ponytail']],
+    ['單邊辮子', ['單邊辮','辮子','braid']]
+  ]);
+  const eyeColor = firstMatch(text, [
+    ['灰色', ['灰眼','灰色眼','gray eyes','grey eyes']],
+    ['金色', ['金眼','金色眼','gold eyes']],
+    ['紅色', ['紅眼','紅色眼','red eyes']],
+    ['藍色', ['藍眼','藍色眼','blue eyes']],
+    ['綠色', ['綠眼','綠色眼','green eyes']],
+    ['棕色', ['棕眼','棕色眼','brown eyes']]
+  ]);
+  const eyeShape = firstMatch(text, [
+    ['貓眼', ['貓眼','cat eyes']],
+    ['杏眼', ['杏眼','almond']],
+    ['圓眼', ['圓眼','round eyes']],
+    ['細長眼', ['細長眼','narrow eyes']]
+  ]);
+  const skinTone = firstMatch(text, [
+    ['白皙', ['白皙','白皮膚','冷白肌','fair skin']],
+    ['小麥色', ['小麥','古銅','tan']],
+    ['深棕膚色', ['深棕','深色皮膚','dark skin']]
+  ]);
+  const bodyType = firstMatch(text, [
+    ['高挑', ['高挑','tall']],
+    ['纖細', ['纖細','slim']],
+    ['結實', ['結實','muscular','fit']],
+    ['修長', ['修長','long limbs']]
+  ]);
+  const temperament = firstMatch(text, [
+    ['冷淡', ['冷淡','冷感','疏離']],
+    ['溫柔', ['溫柔','柔和']],
+    ['神秘', ['神秘','mysterious']],
+    ['搖滾叛逆', ['搖滾','rock','叛逆']],
+    ['成熟', ['成熟','mature']]
+  ]);
+  const outfitType = firstMatch(text, [
+    ['西裝', ['西裝','suit']],
+    ['皮革外套', ['皮革外套','皮衣','leather jacket']],
+    ['皮革外套', ['皮革','leather']],
+    ['蕾絲長裙', ['蕾絲','長裙','lace dress']],
+    ['針織上衣', ['針織','knit']],
+    ['機能戰術服', ['機能','戰術','techwear']],
+    ['舞台服', ['舞台','演唱會','idol']]
+  ]);
+  const outfitStyle = firstMatch(text, [
+    ['韓系', ['韓系','korean']],
+    ['哥德', ['哥德','goth']],
+    ['恐怖搖滾', ['恐怖搖滾','搖滾','rock']],
+    ['街頭', ['街頭','street']],
+    ['正式', ['正式','西裝']]
+  ]);
+  const outfitColor = firstMatch(text, [
+    ['黑金', ['黑金']],
+    ['黑紅', ['黑紅']],
+    ['白金', ['白金']],
+    ['粉藍', ['粉藍']],
+    ['螢光紫與螢光綠', ['螢光紫','螢光綠','紫綠']],
+    ['奶白色', ['奶白','奶油']]
+  ]);
+  const outfitMaterial = firstMatch(text, [
+    ['皮革', ['皮革','leather']],
+    ['蕾絲', ['蕾絲','lace']],
+    ['絲絨', ['絲絨','velvet']],
+    ['針織', ['針織','knit']],
+    ['金屬', ['金屬','metal']],
+    ['PVC亮面材質', ['pvc','亮面']]
+  ]);
+  const accessories = firstMatch(text, [
+    ['鏈條配件', ['鏈條','chain']],
+    ['金屬耳環與項鍊', ['耳環','項鍊','飾品']],
+    ['髮飾', ['髮飾','頭飾']],
+    ['戒指', ['戒指','ring']]
+  ]);
+
+  state.people.forEach((p) => {
+    if(keywordHas(text, ['成熟','mature'])) p.ageFeel = '成熟';
+    if(keywordHas(text, ['少女','年輕'])) p.ageFeel = '年輕';
+    if(hairColor) p.hairColor = hairColor;
+    if(hairStyle) p.hairStyle = hairStyle;
+    if(eyeColor) p.eyeColor = eyeColor;
+    if(eyeShape) p.eyeShape = eyeShape;
+    if(skinTone) p.skinTone = skinTone;
+    if(bodyType) p.bodyType = bodyType;
+    if(temperament) p.temperament = temperament;
+    if(outfitType) p.outfitType = outfitType;
+    if(outfitStyle) p.outfitStyle = outfitStyle;
+    if(outfitMaterial) p.outfitMaterial = outfitMaterial;
+
+    // 如果調色盤已鎖定，不覆蓋顏色相關欄位
+    if(!state.paletteLock && outfitColor) p.outfitColor = outfitColor;
+    if(!state.paletteLock && accessories) p.accessories = accessories;
+  });
+
+  if(state.paletteLock) applyPaletteLock(false);
+  renderPeopleForms();
+}
+
+function autoClassifyKeywords(){
+  const raw = $('keywordInput').value.trim();
+  const text = raw.toLowerCase();
+  if(!raw){ showToast('請先輸入關鍵字'); return; }
+
+  // 先把全部下拉欄位隨機補滿，再依關鍵字覆蓋固定欄位
+  randomizeAllSelectsOnly();
+
+  // 人物欄位：沒提到的隨機補滿，提到的固定覆蓋
+  applyKeywordToPeople(raw);
+
+  $('detailWords').value = raw + '，眼睛清楚，髮絲分明，服裝細節清楚，光影層次細膩';
+
+  if(keywordHas(text, ['雨夜','雨','霓虹','都市','街道','港風'])){
+    setSelectByLabel('templateSelect','電影劇照');
+    setSelectByLabel('scene','雨夜城市街道');
+    setSelectByLabel('foreground','雨滴玻璃');
+    setSelectByLabel('background','霓虹街道');
+    setSelectByLabel('time','夜晚');
+    setSelectByLabel('weather','大雨');
+    setSelectByLabel('composition','三分法');
+    setSelectByLabel('shot','膝上景');
+    setSelectByLabel('lens','35mm');
+    setSelectByLabel('lighting','霓虹反射');
+    if(!state.paletteLock) setSelectByLabel('colorTone','冷藍');
+    setSelectByLabel('atmosphere','憂鬱都市');
+    setSelectByLabel('style','電影劇照');
+    setSelectByLabel('motion','雨滴');
+    setSelectByLabel('ratio','16:9');
+  }
+  if(keywordHas(text, ['花園','黃昏','浪漫','夢幻','花瓣'])){
+    setSelectByLabel('templateSelect','IG');
+    setSelectByLabel('scene','浪漫黃昏花園');
+    setSelectByLabel('foreground','花瓣');
+    setSelectByLabel('background','花園與夕陽');
+    setSelectByLabel('time','黃昏');
+    setSelectByLabel('weather','晴朗');
+    setSelectByLabel('lighting','黃昏逆光');
+    if(!state.paletteLock) setSelectByLabel('colorTone','粉金');
+    setSelectByLabel('atmosphere','浪漫夢幻');
+    setSelectByLabel('motion','花瓣');
+    setSelectByLabel('pose','回眸');
+  }
+  if(keywordHas(text, ['神殿','雲海','史詩','奇幻','魔法','神聖'])){
+    setSelectByLabel('templateSelect','奇幻概念');
+    setSelectByLabel('scene','巨大神殿');
+    setSelectByLabel('background','神殿石柱');
+    setSelectByLabel('time','日出');
+    setSelectByLabel('weather','霧天');
+    setSelectByLabel('composition','對稱');
+    setSelectByLabel('shot','大遠景');
+    setSelectByLabel('lens','14mm');
+    setSelectByLabel('lighting','體積光');
+    if(!state.paletteLock) setSelectByLabel('colorTone','白金');
+    setSelectByLabel('atmosphere','神聖史詩');
+    setSelectByLabel('style','奇幻概念');
+    setSelectByLabel('ratio','21:9');
+  }
+  if(keywordHas(text, ['恐怖','詭譎','驚悚','走廊','地下室','鬼','陰森'])){
+    setSelectByLabel('templateSelect','恐怖');
+    setSelectByLabel('scene','空蕩昏暗走廊');
+    setSelectByLabel('background','空蕩走廊');
+    setSelectByLabel('foreground','欄杆或門框');
+    setSelectByLabel('time','深夜');
+    setSelectByLabel('weather','霧天');
+    setSelectByLabel('composition','框景');
+    setSelectByLabel('angle','荷蘭角');
+    setSelectByLabel('lighting','低調');
+    if(!state.paletteLock) setSelectByLabel('colorTone','黑紅');
+    setSelectByLabel('atmosphere','恐怖詭譎');
+    setSelectByLabel('style','電影劇照');
+  }
+  if(keywordHas(text, ['拍貼','自拍','可愛','貼紙'])){
+    setSelectByLabel('templateSelect','拍貼');
+    setSelectByLabel('scene','粉色拍貼機');
+    setSelectByLabel('angle','自拍');
+    setSelectByLabel('lighting','直打閃光');
+    setSelectByLabel('atmosphere','甜美可愛');
+    setSelectByLabel('shot','近景');
+    setSelectByLabel('ratio','4:5');
+  }
+  if(keywordHas(text, ['搖滾','螢光紫','螢光綠','紫綠','rock'])){
+    if(!state.paletteLock) setSelectByLabel('colorTone','螢光紫');
+    setSelectByLabel('style','恐怖搖滾');
+    setSelectByLabel('material','霧面皮革');
+    state.people.forEach(p => {
+      if(!state.paletteLock) {
+        p.outfitColor = p.outfitColor || '螢光紫與螢光綠搭配黑色';
+        p.accessories = p.accessories || '金屬鏈條與螢光飾品';
+      }
+      p.outfitStyle = p.outfitStyle || '恐怖搖滾';
+    });
+    renderPeopleForms();
+  }
+  if(keywordHas(text, ['海報','poster','2:3'])){
+    setSelectByLabel('templateSelect','電影海報');
+    setSelectByLabel('ratio','2:3');
+  }
+  if(keywordHas(text, ['手機桌布','桌布','9:16'])){
+    setSelectByLabel('templateSelect','手機桌布');
+    setSelectByLabel('ratio','9:16');
+    setSelectByLabel('composition','留白');
+  }
+  if(keywordHas(text, ['角色設定','設定圖','立繪','全身'])){
+    setSelectByLabel('templateSelect','角色設定');
+    setSelectByLabel('ratio','角色設定');
+    setSelectByLabel('shot','全景');
+    setSelectByLabel('angle','正面');
+    setSelectByLabel('composition','中心');
+    setSelectByLabel('background','白色乾淨');
+  }
+
+  // 最後再次套用調色盤，確保關鍵字分類不覆蓋 RGB 色彩
+  if(state.paletteLock) applyPaletteLock(false);
+
+  updateDraft();
+  state.outputs={zh:'',en:'',bi:'',neg:''};
+  renderOutput();
+  showToast(state.paletteLock ? '已分類完成，並保留調色盤色彩' : '已依照關鍵字分類完成');
+}
+
+function applyRgbColorToSettings(){
+  const {r,g,b,depth}=getCurrentRgb();
+  const factor = depth/100;
+  const rr=clamp(Math.round(r*factor),0,255), gg=clamp(Math.round(g*factor),0,255), bb=clamp(Math.round(b*factor),0,255);
+  const hex = rgbToHex(rr,gg,bb);
+  const colorText = `RGB(${rr}, ${gg}, ${bb})／${hex}`;
+
+  state.paletteLock = { r:rr, g:gg, b:bb, depth, hex, colorText };
+
+  randomizeAllSelectsOnly();
+  if(!state.people.length) renderPeopleForms();
+  fillBlankPersonFieldsWithRandom();
+
+  applyPaletteLock(false);
+  updateDraft();
+  state.outputs={zh:'',en:'',bi:'',neg:''};
+  renderOutput();
+  showToast('已套用 RGB 色調，且顏色已鎖定');
+}
+
+function randomize(){
+  $('templateSelect').value = randomFrom(templates.filter(x=>!x.custom));
+  $('formulaSelect').value = randomFrom(formulas.filter(x=>!x.custom));
+  updateTemplateVisibility(); updateFormulaVisibility();
+  $('subjectType').value = randomFrom(subjectTypes);
+  state.people = [];
+  renderPeopleForms();
+  state.people.forEach((p,idx)=>{
+    Object.assign(p, randomPersonFieldsV4());
+  });
+  renderPeopleForms();
+  randomizeAllSelectsOnly();
+  $('detailWords').value = '眼睛清楚，髮絲分明，服裝細節清楚，光影層次細膩';
+  if(state.paletteLock) applyPaletteLock(false);
+  document.querySelectorAll('#negativeList input').forEach(cb=>cb.checked = Math.random() > 0.65);
+  updateDraft();
+  state.outputs={zh:'',en:'',bi:'',neg:''};
+  renderOutput();
+}
+
+function resetAll(){
+  state.paletteLock = null;
+  $('templateSelect').value=0; $('formulaSelect').value=0; $('templateCustom').value=''; $('formulaCustom').value='';
+  updateTemplateVisibility(); updateFormulaVisibility();
+  $('subjectType').value=0; state.people=[]; renderPeopleForms();
+  Object.keys(optionSets).forEach(key=>{ $(key+'Select').value=0; $(key+'Custom').value=''; updateCustomVisibility(key); });
+  $('detailWords').value='';
+  if($('keywordInput')) $('keywordInput').value='';
+  document.querySelectorAll('#negativeList input').forEach(cb=>cb.checked=false);
+  state.outputs={zh:'',en:'',bi:'',neg:''};
+  updateDraft(); renderOutput();
+}
+// ===== end v4 override =====
+
+
+// ===== v5 override: per-field custom saved items =====
+const CUSTOM_ITEM_STORE_KEY = '2Y_prompt_custom_items_v5';
+
+function readCustomItemStore(){
+  try{
+    return JSON.parse(localStorage.getItem(CUSTOM_ITEM_STORE_KEY) || '{}');
+  }catch(e){
+    return {};
+  }
+}
+function writeCustomItemStore(store){
+  localStorage.setItem(CUSTOM_ITEM_STORE_KEY, JSON.stringify(store));
+}
+function getSavedCustomItems(key){
+  const store = readCustomItemStore();
+  return Array.isArray(store[key]) ? store[key] : [];
+}
+function setSavedCustomItems(key, items){
+  const store = readCustomItemStore();
+  store[key] = items;
+  writeCustomItemStore(store);
+}
+function refreshSavedCustomSelect(key){
+  const select = document.getElementById(key+'SavedSelect');
+  if(!select) return;
+  const items = getSavedCustomItems(key);
+  select.innerHTML = '<option value="">選擇已儲存自訂內容</option>';
+  items.forEach((item, idx)=>{
+    const opt = document.createElement('option');
+    opt.value = idx;
+    opt.textContent = item.name;
+    select.appendChild(opt);
+  });
+}
+function saveCurrentCustomItem(key, label){
+  const text = ($(key+'Custom').value || '').trim();
+  if(!text){
+    showToast('請先輸入自訂內容');
+    return;
+  }
+  const nameInput = $(key+'CustomName');
+  const name = (nameInput.value || '').trim() || `${label}自訂：${text.slice(0, 14)}`;
+  const items = getSavedCustomItems(key);
+  const existing = items.findIndex(item => item.name === name);
+  const payload = { name, text, updatedAt: new Date().toISOString() };
+  if(existing >= 0) items[existing] = payload;
+  else items.push(payload);
+  setSavedCustomItems(key, items);
+  refreshSavedCustomSelect(key);
+  nameInput.value = '';
+  showToast('已儲存此自訂內容');
+}
+function loadSavedCustomItem(key){
+  const select = $(key+'SavedSelect');
+  if(!select || select.value === ''){
+    showToast('請先選擇已儲存內容');
+    return;
+  }
+  const item = getSavedCustomItems(key)[Number(select.value)];
+  if(!item) return;
+  $(key+'Custom').value = item.text;
+  updateDraft();
+  showToast('已載入自訂內容');
+}
+function deleteSavedCustomItem(key){
+  const select = $(key+'SavedSelect');
+  if(!select || select.value === ''){
+    showToast('請先選擇要刪除的內容');
+    return;
+  }
+  const items = getSavedCustomItems(key);
+  items.splice(Number(select.value), 1);
+  setSavedCustomItems(key, items);
+  refreshSavedCustomSelect(key);
+  showToast('已刪除自訂內容');
+}
+function buildSelector(containerId, key, label){
+  const wrap = $(containerId);
+  wrap.className='field';
+  wrap.innerHTML = `
+    <label for="${key}Select">${label}</label>
+    <select id="${key}Select"></select>
+    <div id="${key}Helper" class="helper"></div>
+    <div id="${key}CustomWrap" class="custom-wrap">
+      <textarea id="${key}Custom" placeholder="請輸入自訂${label}內容"></textarea>
+      <div class="custom-save-tools">
+        <div class="custom-save-row">
+          <input id="${key}CustomName" placeholder="儲存名稱，例如：我的${label}設定" />
+          <button id="${key}SaveCustomBtn" type="button" class="secondary">儲存此自訂</button>
+        </div>
+        <div class="custom-save-row">
+          <select id="${key}SavedSelect"></select>
+          <div class="custom-save-actions">
+            <button id="${key}LoadCustomBtn" type="button" class="ghost">載入</button>
+            <button id="${key}DeleteCustomBtn" type="button" class="ghost">刪除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  createOptions($(key+'Select'), optionSets[key]);
+  $(key+'Select').addEventListener('change', ()=>{ updateCustomVisibility(key); updateDraft(); });
+  $(key+'Custom').addEventListener('input', updateDraft);
+  $(key+'SaveCustomBtn').addEventListener('click', ()=>saveCurrentCustomItem(key, label));
+  $(key+'LoadCustomBtn').addEventListener('click', ()=>loadSavedCustomItem(key));
+  $(key+'DeleteCustomBtn').addEventListener('click', ()=>deleteSavedCustomItem(key));
+  refreshSavedCustomSelect(key);
+  updateCustomVisibility(key);
+}
+function attachTemplateFormulaCustomSaver(){
+  [
+    {key:'template', textarea:'templateCustom', wrap:'templateCustomWrap', label:'不同用途模板'},
+    {key:'formula', textarea:'formulaCustom', wrap:'formulaCustomWrap', label:'提示詞公式'}
+  ].forEach(cfg=>{
+    const wrap = $(cfg.wrap);
+    if(!wrap || wrap.dataset.saverAttached === '1') return;
+    wrap.dataset.saverAttached = '1';
+    wrap.insertAdjacentHTML('beforeend', `
+      <div class="custom-save-tools">
+        <div class="custom-save-row">
+          <input id="${cfg.key}CustomName" placeholder="儲存名稱，例如：我的${cfg.label}" />
+          <button id="${cfg.key}SaveCustomBtn" type="button" class="secondary">儲存此自訂</button>
+        </div>
+        <div class="custom-save-row">
+          <select id="${cfg.key}SavedSelect"></select>
+          <div class="custom-save-actions">
+            <button id="${cfg.key}LoadCustomBtn" type="button" class="ghost">載入</button>
+            <button id="${cfg.key}DeleteCustomBtn" type="button" class="ghost">刪除</button>
+          </div>
+        </div>
+      </div>
+    `);
+    refreshSavedCustomSelect(cfg.key);
+    $(cfg.key+'SaveCustomBtn').addEventListener('click', ()=>{
+      const text = ($(cfg.textarea).value || '').trim();
+      if(!text){ showToast('請先輸入自訂內容'); return; }
+      const name = ($(cfg.key+'CustomName').value || '').trim() || `${cfg.label}：${text.slice(0, 14)}`;
+      const items = getSavedCustomItems(cfg.key);
+      const existing = items.findIndex(item => item.name === name);
+      const payload = { name, text, updatedAt: new Date().toISOString() };
+      if(existing >= 0) items[existing] = payload;
+      else items.push(payload);
+      setSavedCustomItems(cfg.key, items);
+      refreshSavedCustomSelect(cfg.key);
+      $(cfg.key+'CustomName').value = '';
+      showToast('已儲存此自訂內容');
+    });
+    $(cfg.key+'LoadCustomBtn').addEventListener('click', ()=>{
+      const select = $(cfg.key+'SavedSelect');
+      if(!select || select.value === ''){ showToast('請先選擇已儲存內容'); return; }
+      const item = getSavedCustomItems(cfg.key)[Number(select.value)];
+      if(!item) return;
+      $(cfg.textarea).value = item.text;
+      updateDraft();
+      showToast('已載入自訂內容');
+    });
+    $(cfg.key+'DeleteCustomBtn').addEventListener('click', ()=>{
+      const select = $(cfg.key+'SavedSelect');
+      if(!select || select.value === ''){ showToast('請先選擇要刪除的內容'); return; }
+      const items = getSavedCustomItems(cfg.key);
+      items.splice(Number(select.value), 1);
+      setSavedCustomItems(cfg.key, items);
+      refreshSavedCustomSelect(cfg.key);
+      showToast('已刪除自訂內容');
+    });
+  });
+}
+// ===== end v5 override =====
+
+
+// ===== v6 override: swatch library + safeguard toggles =====
+const colorSwatchLibrary = [
+  {name:'螢光紫', hex:'#B300FF', rgb:[179,0,255]},
+  {name:'螢光綠', hex:'#39FF14', rgb:[57,255,20]},
+  {name:'黑金', hex:'#D4AF37', rgb:[212,175,55]},
+  {name:'黑紅', hex:'#C1121F', rgb:[193,18,31]},
+  {name:'白金', hex:'#E5D7A3', rgb:[229,215,163]},
+  {name:'粉藍', hex:'#7EC8E3', rgb:[126,200,227]},
+  {name:'奶油色', hex:'#F6E7C1', rgb:[246,231,193]},
+  {name:'莫蘭迪灰粉', hex:'#C9A7A7', rgb:[201,167,167]},
+  {name:'賽博藍', hex:'#00E5FF', rgb:[0,229,255]},
+  {name:'夕陽橘', hex:'#FF8C42', rgb:[255,140,66]}
+];
+
+const safeguardOptions = [
+  {label:'防壞手', text:'bad hands, extra fingers, missing fingers, fused fingers, deformed fingers, awkward hand pose'},
+  {label:'防臉崩', text:'bad face, distorted face, asymmetrical eyes, cross eyes, blurry face, blurry eyes'},
+  {label:'防身體變形', text:'bad anatomy, bad proportions, deformed body, distorted limbs, extra limbs, missing limbs'},
+  {label:'防裁切', text:'cropped head, cropped body, cut off hands, cut off feet, incomplete body, out of frame'},
+  {label:'防文字亂碼', text:'text, logo, watermark, signature, unreadable text, random typography'},
+  {label:'防背景雜亂', text:'messy background, cluttered background, inconsistent scene, distracting background'},
+  {label:'防人物融合', text:'fused bodies, merged faces, duplicated face, overlapping limbs, awkward interaction'},
+  {label:'防道具變形', text:'distorted props, malformed object, object fused with hand, bad grip, impossible grip'}
+];
+
+function setupColorSwatchLibrary(){
+  const target = document.querySelector('.color-game > div:last-child');
+  if(!target || $('swatchLibrary')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'swatchLibrary';
+  wrap.className = 'swatch-library';
+  wrap.innerHTML = `
+    <div class="swatch-library-title">色票庫</div>
+    <div class="swatch-grid"></div>
+    <div class="note">點選色票可快速把 RGB 調色盤與數值調整成該色系，再按「完成」即可套用。</div>
+  `;
+  target.appendChild(wrap);
+  const grid = wrap.querySelector('.swatch-grid');
+  colorSwatchLibrary.forEach(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'swatch-btn';
+    btn.innerHTML = `<span class="swatch-chip" style="background:${item.hex}"></span><span>${item.name}</span>`;
+    btn.addEventListener('click', ()=>{
+      if(typeof syncRgbInputs === 'function'){
+        syncRgbInputs(item.rgb[0], item.rgb[1], item.rgb[2], 100);
+        const readout = $('colorReadout');
+        if(readout) readout.textContent = `${item.name}｜RGB(${item.rgb[0]}, ${item.rgb[1]}, ${item.rgb[2]})｜${item.hex}｜濃淡 100%`;
+        showToast(`已選擇色票：${item.name}`);
+      }
+    });
+    grid.appendChild(btn);
+  });
+}
+
+function setupSafeguardToggles(){
+  const box = $('safeguardBox');
+  if(!box) return;
+  box.innerHTML = `
+    <div class="safeguard-title">防止崩圖提示開關</div>
+    <div id="safeguardList" class="safeguard-list"></div>
+    <div class="safeguard-note">勾選後會自動把對應的防崩圖負面提示詞加入輸出結果，可與原本的負面提示詞分類一起使用。</div>
+  `;
+  const list = $('safeguardList');
+  safeguardOptions.forEach((item, i)=>{
+    const label = document.createElement('label');
+    label.className = 'check';
+    label.innerHTML = `<input type="checkbox" value="${i}" /> <span>${item.label}</span>`;
+    label.querySelector('input').addEventListener('change', updateDraft);
+    list.appendChild(label);
+  });
+}
+
+function getSelectedSafeguardTexts(){
+  return Array.from(document.querySelectorAll('#safeguardList input:checked')).map(cb=>safeguardOptions[Number(cb.value)].text);
+}
+function getSelectedSafeguardLabels(){
+  return Array.from(document.querySelectorAll('#safeguardList input:checked')).map(cb=>safeguardOptions[Number(cb.value)].label);
+}
+
+function getSelectedNegativeTexts(){
+  const base = Array.from(document.querySelectorAll('#negativeList input:checked')).map(cb=>negativeOptions[Number(cb.value)].text);
+  const safeguard = getSelectedSafeguardTexts();
+  const merged = [...base, ...safeguard].join(', ').split(',').map(s=>s.trim()).filter(Boolean);
+  return [...new Set(merged)];
+}
+function getSelectedNegativeLabels(){
+  const base = Array.from(document.querySelectorAll('#negativeList input:checked')).map(cb=>negativeOptions[Number(cb.value)].label);
+  const safeguard = getSelectedSafeguardLabels();
+  return [...base, ...safeguard];
+}
+
+const _randomizeV6 = randomize;
+randomize = function(){
+  _randomizeV6();
+  document.querySelectorAll('#safeguardList input').forEach(cb=>cb.checked = Math.random() > 0.72);
+  updateDraft();
+};
+
+const _resetAllV6 = resetAll;
+resetAll = function(){
+  _resetAllV6();
+  document.querySelectorAll('#safeguardList input').forEach(cb=>cb.checked = false);
+  updateDraft();
+};
+// ===== end v6 override =====
+
+
+// ===== v7 override: visual custom zones + draggable color pointer + collapsible sections =====
+function decorateCustomSaveZones(){
+  document.querySelectorAll('.custom-wrap').forEach(wrap=>{
+    if(wrap.dataset.v7Decorated === '1') return;
+    const textarea = wrap.querySelector('textarea');
+    const tools = wrap.querySelector('.custom-save-tools');
+    if(textarea && !textarea.closest('.custom-input-zone')){
+      const zone = document.createElement('div');
+      zone.className = 'custom-input-zone';
+      zone.innerHTML = '<div class="custom-zone-label">✦ 使用者輸入區</div>';
+      textarea.parentNode.insertBefore(zone, textarea);
+      zone.appendChild(textarea);
+    }
+    if(tools && !tools.closest('.custom-saved-zone')){
+      const zone = document.createElement('div');
+      zone.className = 'custom-saved-zone';
+      zone.innerHTML = '<div class="custom-zone-label">✦ 已儲存自訂內容選擇區</div>';
+      tools.parentNode.insertBefore(zone, tools);
+      zone.appendChild(tools);
+    }
+    wrap.dataset.v7Decorated = '1';
+  });
+}
+
+const _updateCustomVisibilityV7 = updateCustomVisibility;
+updateCustomVisibility = function(key){
+  _updateCustomVisibilityV7(key);
+  decorateCustomSaveZones();
+};
+
+function rgbToHslV7(r,g,b){
+  r/=255; g/=255; b/=255;
+  const max=Math.max(r,g,b), min=Math.min(r,g,b);
+  let h=0, s=0, l=(max+min)/2;
+  if(max!==min){
+    const d=max-min;
+    s = l>0.5 ? d/(2-max-min) : d/(max+min);
+    switch(max){
+      case r: h=(g-b)/d + (g<b?6:0); break;
+      case g: h=(b-r)/d + 2; break;
+      case b: h=(r-g)/d + 4; break;
+    }
+    h*=60;
+  }
+  return {h, s:s*100, l:l*100};
+}
+function updateColorPointerFromRgbV7(){
+  const wheel = $('colorWheel');
+  const pointer = $('colorPointer');
+  if(!wheel || !pointer) return;
+  const r=Number($('rgbR').value), g=Number($('rgbG').value), b=Number($('rgbB').value);
+  const hsl = rgbToHslV7(r,g,b);
+  const radius = Math.max(0, Math.min(1, hsl.s/100));
+  const angle = (hsl.h - 90) * Math.PI / 180;
+  const x = Math.cos(angle) * radius;
+  const y = Math.sin(angle) * radius;
+  pointer.style.left = `${50 + x*50}%`;
+  pointer.style.top = `${50 + y*50}%`;
+}
+function setColorFromWheelEventV7(e){
+  const wheel = $('colorWheel');
+  const rect = wheel.getBoundingClientRect();
+  const clientX = e.clientX ?? (e.touches && e.touches[0]?.clientX);
+  const clientY = e.clientY ?? (e.touches && e.touches[0]?.clientY);
+  if(clientX == null || clientY == null) return;
+  const x = clientX - rect.left - rect.width/2;
+  const y = clientY - rect.top - rect.height/2;
+  const radius = Math.min(Math.sqrt(x*x+y*y)/(rect.width/2),1);
+  let hue = Math.atan2(y,x) * 180/Math.PI + 90;
+  if(hue<0) hue += 360;
+  const sat = Math.round(radius*100);
+  const [r,g,b] = hslToRgb(hue, sat, 50);
+  syncRgbInputs(r,g,b);
+  updateColorPointerFromRgbV7();
+}
+function setupColorGame(){
+  const wheel = $('colorWheel');
+  if(!wheel) return;
+  ['R','G','B','Depth'].forEach(ch=>{
+    const range=$('rgb'+ch), num=$('rgb'+ch+'Num');
+    if(!range || !num || range.dataset.v7Bound === '1') return;
+    range.dataset.v7Bound = num.dataset.v7Bound = '1';
+    range.addEventListener('input',()=>{
+      num.value=range.value;
+      updateColorReadout();
+      if(ch !== 'Depth') updateColorPointerFromRgbV7();
+    });
+    num.addEventListener('input',()=>{
+      range.value=clamp(Number(num.value), Number(range.min), Number(range.max));
+      num.value=range.value;
+      updateColorReadout();
+      if(ch !== 'Depth') updateColorPointerFromRgbV7();
+    });
+  });
+  let dragging=false;
+  const start = (e)=>{ dragging=true; setColorFromWheelEventV7(e); wheel.setPointerCapture?.(e.pointerId); };
+  const move = (e)=>{ if(dragging) setColorFromWheelEventV7(e); };
+  const end = ()=>{ dragging=false; };
+  if(wheel.dataset.v7DragBound !== '1'){
+    wheel.dataset.v7DragBound = '1';
+    wheel.addEventListener('pointerdown', start);
+    wheel.addEventListener('pointermove', move);
+    wheel.addEventListener('pointerup', end);
+    wheel.addEventListener('pointerleave', end);
+  }
+  updateColorReadout();
+  updateColorPointerFromRgbV7();
+}
+
+const _syncRgbInputsV7 = syncRgbInputs;
+syncRgbInputs = function(r,g,b,depth){
+  _syncRgbInputsV7(r,g,b,depth);
+  updateColorPointerFromRgbV7();
+};
+
+function setupCollapsiblePromptSections(){
+  const promptPanel = Array.from(document.querySelectorAll('.left-stack > section.panel')).find(panel => panel.querySelector('h2')?.textContent.includes('② 提示詞設定區'));
+  if(!promptPanel || promptPanel.dataset.v7CollapseReady === '1') return;
+  promptPanel.dataset.v7CollapseReady = '1';
+  const h2 = promptPanel.querySelector('h2');
+  const body = promptPanel.querySelector('.panel-body');
+  h2.classList.add('collapsible-panel-heading');
+  h2.insertAdjacentHTML('beforeend','<span class="collapse-indicator">整區收合</span>');
+  h2.addEventListener('click',()=>{
+    body.classList.toggle('collapsed-panel-body');
+    const tag = h2.querySelector('.collapse-indicator');
+    tag.textContent = body.classList.contains('collapsed-panel-body') ? '整區展開' : '整區收合';
+  });
+  const titles = Array.from(promptPanel.querySelectorAll('.section-title')).filter(t => /第[一二三四五六七]部分/.test(t.textContent));
+  titles.forEach(title=>{
+    const content = title.nextElementSibling;
+    if(!content) return;
+    title.classList.add('collapsible-title');
+    content.classList.add('section-collapsed');
+    title.addEventListener('click',()=>{
+      title.classList.toggle('open');
+      content.classList.toggle('section-collapsed');
+    });
+  });
+}
+
+const _setupTemplateAndFormulaV7 = setupTemplateAndFormula;
+setupTemplateAndFormula = function(){
+  _setupTemplateAndFormulaV7();
+  setTimeout(decorateCustomSaveZones,0);
+};
+
+const _attachTemplateFormulaCustomSaverV7 = attachTemplateFormulaCustomSaver;
+attachTemplateFormulaCustomSaver = function(){
+  _attachTemplateFormulaCustomSaverV7();
+  decorateCustomSaveZones();
+};
+
+const _setupColorSwatchLibraryV7 = setupColorSwatchLibrary;
+setupColorSwatchLibrary = function(){
+  _setupColorSwatchLibraryV7();
+  document.querySelectorAll('.swatch-btn').forEach(btn=>{
+    if(btn.dataset.v7PointerBound === '1') return;
+    btn.dataset.v7PointerBound = '1';
+    btn.addEventListener('click',()=>setTimeout(updateColorPointerFromRgbV7,0));
+  });
+};
+// ===== end v7 override =====
+
+
+// ===== v8 override: expanded custom field width =====
+function updateCustomExpandedLayoutV8(){
+  document.querySelectorAll('.custom-wrap').forEach(wrap=>{
+    const field = wrap.closest('.field');
+    if(!field) return;
+    field.classList.toggle('custom-expanded', wrap.classList.contains('show'));
+  });
+}
+const _updateCustomVisibilityV8 = updateCustomVisibility;
+updateCustomVisibility = function(key){
+  _updateCustomVisibilityV8(key);
+  updateCustomExpandedLayoutV8();
+};
+const _decorateCustomSaveZonesV8 = decorateCustomSaveZones;
+decorateCustomSaveZones = function(){
+  _decorateCustomSaveZonesV8();
+  updateCustomExpandedLayoutV8();
+};
+// ===== end v8 override =====
+
+
+// ===== v9 override: custom checkbox before each field title =====
+function buildSelector(containerId, key, label){
+  const wrap = $(containerId);
+  wrap.className='field';
+  wrap.innerHTML = `
+    <label for="${key}Select" class="field-label-row">
+      <span class="field-title-with-check"><input id="${key}UseCustom" type="checkbox" /> ${label}</span>
+      <span class="custom-toggle-hint">勾選左側方框使用自訂</span>
+    </label>
+    <select id="${key}Select"></select>
+    <div id="${key}Helper" class="helper"></div>
+    <div id="${key}CustomWrap" class="custom-wrap">
+      <textarea id="${key}Custom" placeholder="請輸入自訂${label}內容"></textarea>
+      <div class="custom-save-tools">
+        <div class="custom-save-row">
+          <input id="${key}CustomName" placeholder="儲存名稱，例如：我的${label}設定" />
+          <button id="${key}SaveCustomBtn" type="button" class="secondary">儲存此自訂</button>
+        </div>
+        <div class="custom-save-row">
+          <select id="${key}SavedSelect"></select>
+          <div class="custom-save-actions">
+            <button id="${key}LoadCustomBtn" type="button" class="ghost">載入</button>
+            <button id="${key}DeleteCustomBtn" type="button" class="ghost">刪除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  const select = $(key+'Select');
+  select.innerHTML='';
+  optionSets[key].forEach((item,i)=>{
+    if(item.custom) return;
+    const opt=document.createElement('option');
+    opt.value=i;
+    opt.textContent=item.label;
+    select.appendChild(opt);
+  });
+  $(key+'Select').addEventListener('change', ()=>{ updateCustomVisibility(key); updateDraft(); });
+  $(key+'UseCustom').addEventListener('change', ()=>{ updateCustomVisibility(key); updateDraft(); });
+  $(key+'Custom').addEventListener('input', updateDraft);
+  $(key+'SaveCustomBtn').addEventListener('click', ()=>saveCurrentCustomItem(key, label));
+  $(key+'LoadCustomBtn').addEventListener('click', ()=>loadSavedCustomItem(key));
+  $(key+'DeleteCustomBtn').addEventListener('click', ()=>deleteSavedCustomItem(key));
+  refreshSavedCustomSelect(key);
+  updateCustomVisibility(key);
+}
+
+function updateCustomVisibility(key){
+  const items = optionSets[key];
+  const item = items[Number($(key+'Select').value||0)] || items[0];
+  const helper = $(key+'Helper');
+  const customWrap = $(key+'CustomWrap');
+  const check = $(key+'UseCustom');
+  const field = customWrap?.closest('.field');
+  const useCustom = !!(check && check.checked);
+  if(useCustom){
+    helper.innerHTML = `<strong>自訂模式：</strong>請在下方「使用者輸入區」填寫內容，也可以從已儲存自訂內容載入。`;
+    customWrap.classList.add('show');
+    field?.classList.add('custom-active');
+  } else {
+    helper.innerHTML = `<strong>小提醒：</strong>${item.hint || ''}`;
+    customWrap.classList.remove('show');
+    field?.classList.remove('custom-active');
+  }
+  if(typeof decorateCustomSaveZones === 'function') decorateCustomSaveZones();
+  if(typeof updateCustomExpandedLayoutV8 === 'function') updateCustomExpandedLayoutV8();
+}
+
+function getOptionData(key){
+  const check = $(key+'UseCustom');
+  if(check && check.checked){
+    const t = ($(key+'Custom').value || '').trim();
+    return {zh:t, en:t, hint:'使用者自訂內容', label:'自訂', custom:true};
+  }
+  const item = optionSets[key][Number($(key+'Select').value||0)] || optionSets[key][0];
+  return item;
+}
+
+function setCustomOption(key, text){
+  const check = $(key+'UseCustom');
+  if(check) check.checked = true;
+  if($(key+'Custom')) $(key+'Custom').value = text || '';
+  updateCustomVisibility(key);
+}
+
+function setupTemplateFormulaCheckboxV9(){
+  [
+    {key:'template', select:'templateSelect', wrap:'templateCustomWrap', textarea:'templateCustom', label:'不同用途的完整模板'},
+    {key:'formula', select:'formulaSelect', wrap:'formulaCustomWrap', textarea:'formulaCustom', label:'提示詞組合公式'}
+  ].forEach(cfg=>{
+    const select = $(cfg.select);
+    const wrap = $(cfg.wrap);
+    if(!select || !wrap || document.getElementById(cfg.key+'UseCustom')) return;
+    const field = select.closest('.field');
+    const row = document.createElement('label');
+    row.className = 'template-formula-toggle';
+    row.innerHTML = `<input id="${cfg.key}UseCustom" type="checkbox" /> 勾選以使用自訂`;
+    field.insertBefore(row, select);
+    $(cfg.key+'UseCustom').addEventListener('change',()=>{
+      if(cfg.key==='template') updateTemplateVisibility();
+      if(cfg.key==='formula') updateFormulaVisibility();
+      updateDraft();
+    });
+  });
+}
+
+function updateTemplateVisibility(){
+  const item = templates[Number($('templateSelect').value||0)];
+  const check = $('templateUseCustom');
+  const useCustom = !!(check && check.checked) || !!item.custom;
+  if(check && item.custom) check.checked = true;
+  $('templateHelper').innerHTML = useCustom ? '<strong>自訂模式：</strong>請在下方填寫不同用途模板，也可以載入已儲存內容。' : `<strong>小提醒：</strong>${item.hint}`;
+  $('templateCustomWrap').classList.toggle('show', useCustom);
+  if(typeof decorateCustomSaveZones === 'function') decorateCustomSaveZones();
+}
+function updateFormulaVisibility(){
+  const item = formulas[Number($('formulaSelect').value||0)];
+  const check = $('formulaUseCustom');
+  const useCustom = !!(check && check.checked) || !!item.custom;
+  if(check && item.custom) check.checked = true;
+  $('formulaHelper').innerHTML = useCustom ? '<strong>自訂模式：</strong>請在下方填寫提示詞組合公式，也可以載入已儲存內容。' : `<strong>小提醒：</strong>${item.hint}`;
+  $('formulaCustomWrap').classList.toggle('show', useCustom);
+  if(typeof decorateCustomSaveZones === 'function') decorateCustomSaveZones();
+}
+function getTemplateData(){
+  const item = templates[Number($('templateSelect').value||0)];
+  const check = $('templateUseCustom');
+  if((check && check.checked) || item.custom){
+    const t = $('templateCustom').value.trim();
+    return {zh:t, en:t, hint:item.hint, label:'自訂'};
+  }
+  return item;
+}
+function getFormulaData(){
+  const item = formulas[Number($('formulaSelect').value||0)];
+  const check = $('formulaUseCustom');
+  if((check && check.checked) || item.custom){
+    const t = $('formulaCustom').value.trim();
+    return {zh:t, en:t, hint:item.hint, label:'自訂'};
+  }
+  return item;
+}
+
+const _attachTemplateFormulaCustomSaverV9 = attachTemplateFormulaCustomSaver;
+attachTemplateFormulaCustomSaver = function(){
+  _attachTemplateFormulaCustomSaverV9();
+  setupTemplateFormulaCheckboxV9();
+  decorateCustomSaveZones();
+};
+// ===== end v9 override =====
+
+
+// ===== v11 override: checkbox row below each item title =====
+function buildSelector(containerId, key, label){
+  const wrap = $(containerId);
+  wrap.className='field';
+  wrap.innerHTML = `
+    <label for="${key}Select" class="field-title-only">${label}</label>
+    <label class="custom-check-row"><input id="${key}UseCustom" type="checkbox" /> 勾選以使用自訂</label>
+    <select id="${key}Select"></select>
+    <div id="${key}Helper" class="helper"></div>
+    <div id="${key}CustomWrap" class="custom-wrap">
+      <textarea id="${key}Custom" placeholder="請輸入自訂${label}內容"></textarea>
+      <div class="custom-save-tools">
+        <div class="custom-save-row">
+          <input id="${key}CustomName" placeholder="儲存名稱，例如：我的${label}設定" />
+          <button id="${key}SaveCustomBtn" type="button" class="secondary">儲存此自訂</button>
+        </div>
+        <div class="custom-save-row">
+          <select id="${key}SavedSelect"></select>
+          <div class="custom-save-actions">
+            <button id="${key}LoadCustomBtn" type="button" class="ghost">載入</button>
+            <button id="${key}DeleteCustomBtn" type="button" class="ghost">刪除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  const select = $(key+'Select');
+  select.innerHTML='';
+  optionSets[key].forEach((item,i)=>{
+    if(item.custom) return;
+    const opt=document.createElement('option');
+    opt.value=i;
+    opt.textContent=item.label;
+    select.appendChild(opt);
+  });
+  $(key+'Select').addEventListener('change', ()=>{ updateCustomVisibility(key); updateDraft(); });
+  $(key+'UseCustom').addEventListener('change', ()=>{ updateCustomVisibility(key); updateDraft(); });
+  $(key+'Custom').addEventListener('input', updateDraft);
+  $(key+'SaveCustomBtn').addEventListener('click', ()=>saveCurrentCustomItem(key, label));
+  $(key+'LoadCustomBtn').addEventListener('click', ()=>loadSavedCustomItem(key));
+  $(key+'DeleteCustomBtn').addEventListener('click', ()=>deleteSavedCustomItem(key));
+  refreshSavedCustomSelect(key);
+  updateCustomVisibility(key);
+}
+// ===== end v11 override =====
+
+
+// ===== v12 override: save custom color swatches =====
+const SAVED_SWATCH_KEY_V12 = '2Y_saved_color_swatches_v12';
+
+function readSavedSwatchesV12(){
+  try{ return JSON.parse(localStorage.getItem(SAVED_SWATCH_KEY_V12) || '[]'); }
+  catch(e){ return []; }
+}
+function writeSavedSwatchesV12(items){
+  localStorage.setItem(SAVED_SWATCH_KEY_V12, JSON.stringify(items));
+}
+function getEffectiveRgbV12(){
+  const {r,g,b,depth}=getCurrentRgb();
+  const factor = depth/100;
+  const rr=clamp(Math.round(r*factor),0,255);
+  const gg=clamp(Math.round(g*factor),0,255);
+  const bb=clamp(Math.round(b*factor),0,255);
+  return {r:rr,g:gg,b:bb,depth,hex:rgbToHex(rr,gg,bb)};
+}
+function applySwatchV12(item){
+  syncRgbInputs(item.rgb[0], item.rgb[1], item.rgb[2], item.depth || 100);
+  const readout = $('colorReadout');
+  if(readout) readout.textContent = `${item.name}｜RGB(${item.rgb[0]}, ${item.rgb[1]}, ${item.rgb[2]})｜${item.hex}｜濃淡 ${item.depth || 100}%`;
+  if(typeof updateColorPointerFromRgbV7 === 'function') updateColorPointerFromRgbV7();
+  showToast(`已選擇色票：${item.name}`);
+}
+function renderSavedSwatchesV12(){
+  const grid = $('savedSwatchGridV12');
+  if(!grid) return;
+  const items = readSavedSwatchesV12();
+  grid.innerHTML = '';
+  if(!items.length){
+    grid.innerHTML = '<div class="note">尚未儲存自訂色票。</div>';
+    return;
+  }
+  items.forEach((item, idx)=>{
+    const row = document.createElement('div');
+    row.className = 'saved-swatch-item';
+    row.innerHTML = `
+      <button type="button" class="swatch-btn"><span class="swatch-chip" style="background:${item.hex}"></span><span>${item.name}</span></button>
+      <button type="button" class="delete-swatch-btn">刪除</button>
+    `;
+    row.querySelector('.swatch-btn').addEventListener('click',()=>applySwatchV12(item));
+    row.querySelector('.delete-swatch-btn').addEventListener('click',()=>{
+      const list = readSavedSwatchesV12();
+      list.splice(idx,1);
+      writeSavedSwatchesV12(list);
+      renderSavedSwatchesV12();
+      showToast('已刪除自訂色票');
+    });
+    grid.appendChild(row);
+  });
+}
+function saveCurrentSwatchV12(){
+  const nameInput = $('swatchNameInputV12');
+  const rgb = getEffectiveRgbV12();
+  const name = (nameInput.value || '').trim() || `自訂色票 ${rgb.hex}`;
+  const item = {name, hex:rgb.hex, rgb:[rgb.r,rgb.g,rgb.b], depth:rgb.depth, updatedAt:new Date().toISOString()};
+  const items = readSavedSwatchesV12();
+  const existing = items.findIndex(x=>x.name===name);
+  if(existing >= 0) items[existing]=item;
+  else items.push(item);
+  writeSavedSwatchesV12(items);
+  nameInput.value = '';
+  renderSavedSwatchesV12();
+  showToast('已儲存自訂色票');
+}
+
+function setupColorSwatchLibrary(){
+  const target = document.querySelector('.color-game > div:last-child');
+  if(!target) return;
+  const old = $('swatchLibrary');
+  if(old) old.remove();
+  const wrap = document.createElement('div');
+  wrap.id = 'swatchLibrary';
+  wrap.className = 'swatch-library';
+  wrap.innerHTML = `
+    <div class="swatch-library-title">色票庫</div>
+    <div class="swatch-grid" id="presetSwatchGridV12"></div>
+    <div class="swatch-save-box">
+      <div class="swatch-library-title">儲存自訂色票</div>
+      <div class="swatch-save-row">
+        <input id="swatchNameInputV12" placeholder="色票名稱，例如：我的紫綠主色" />
+        <button id="saveSwatchBtnV12" type="button" class="secondary">儲存目前色票</button>
+      </div>
+      <div class="saved-swatch-grid" id="savedSwatchGridV12"></div>
+    </div>
+    <div class="note">點選預設或已儲存色票可快速套用到 RGB 調色盤，再按「完成」即可套用到提示詞設定區。</div>
+  `;
+  target.appendChild(wrap);
+  const presetGrid = $('presetSwatchGridV12');
+  colorSwatchLibrary.forEach(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'swatch-btn';
+    btn.innerHTML = `<span class="swatch-chip" style="background:${item.hex}"></span><span>${item.name}</span>`;
+    btn.addEventListener('click', ()=>applySwatchV12({name:item.name, hex:item.hex, rgb:item.rgb, depth:100}));
+    presetGrid.appendChild(btn);
+  });
+  $('saveSwatchBtnV12').addEventListener('click', saveCurrentSwatchV12);
+  renderSavedSwatchesV12();
+}
+// ===== end v12 override =====
+
+function init(){
+  buildSelector('field-pose','pose','姿勢');
+  buildSelector('field-expression','expression','表情');
+  buildSelector('field-gaze','gaze','眼神');
+  buildSelector('field-scene','scene','主場景');
+  buildSelector('field-foreground','foreground','前景');
+  buildSelector('field-background','background','後景');
+  buildSelector('field-time','time','時間');
+  buildSelector('field-weather','weather','天氣');
+  buildSelector('field-composition','composition','主構圖');
+  buildSelector('field-shot','shot','景別');
+  buildSelector('field-lens','lens','鏡頭');
+  buildSelector('field-angle','angle','視角');
+  buildSelector('field-motion','motion','動態感');
+  buildSelector('field-prop','prop','道具');
+  buildSelector('field-atmosphere','atmosphere','主氛圍');
+  buildSelector('field-lighting','lighting','光影');
+  buildSelector('field-colorTone','colorTone','色調');
+  buildSelector('field-style','style','畫風');
+  buildSelector('field-material','material','材質');
+  buildSelector('field-quality','quality','品質詞');
+  buildSelector('field-ratio','ratio','畫面比例');
+
+  setupTemplateAndFormula();
+  attachTemplateFormulaCustomSaver();
+  setupTemplateFormulaCheckboxV9();
+  populateSubjectTypes();
+  setupNegativeOptions();
+  renderPeopleForms();
+  initTabs();
+
+  $('addPersonBtn').addEventListener('click', addPerson);
+  $('detailWords').addEventListener('input', updateDraft);
+  $('generateBtn').addEventListener('click', generateOutputs);
+  $('randomBtn').addEventListener('click', randomize);
+  $('resetBtn').addEventListener('click', resetAll);
+  $('copyCurrentBtn').addEventListener('click', ()=>copyText($('outputArea').value));
+  $('copyAllBtn').addEventListener('click', ()=>copyText(`【中文提示詞】\n${state.outputs.zh}\n\n【English Prompt】\n${state.outputs.en}\n\n【Bilingual Prompt】\n${state.outputs.bi}\n\n【Negative Prompt】\n${state.outputs.neg}`));
+
+  setupSmartTools();
+  setupColorSwatchLibrary();
+  setupSafeguardToggles();
+  setupCollapsiblePromptSections();
+  decorateCustomSaveZones();
+  updateCustomExpandedLayoutV8();
+  updateDraft();
+  renderOutput();
+}
+init();
+</script>
+</body>
+</html>
